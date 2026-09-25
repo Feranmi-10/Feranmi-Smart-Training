@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assignments - Feranmi Smart Learning</title>
+  <link rel="stylesheet" href="css/styles.css?v=20260925b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%236C63FF'/%3E%3Ctext x='50' y='68' text-anchor='middle' font-size='56' font-family='Arial' font-weight='700' fill='white'%3EF%3C/text%3E%3C/svg%3E">
+  <style>
+    .assign-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
+    .assign-tab { border:1px solid var(--border); background:var(--card); color:var(--text-muted); border-radius:999px; padding:7px 14px; font-size:13px; font-weight:700; cursor:pointer; }
+    .assign-tab.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .assign-tab .tab-count { display:inline-flex; align-items:center; justify-content:center; min-width:18px; height:18px; font-size:10px; font-weight:800; background:rgba(255,255,255,.25); color:#fff; border-radius:999px; padding:0 5px; margin-left:6px; }
+    .assign-tab:not(.active) .tab-count { background:rgba(108,99,255,.12); color:var(--primary); }
+    .view-toggle { display:flex; gap:6px; margin-bottom:14px; }
+    .view-toggle button { border:1px solid var(--border); background:transparent; color:var(--text-muted); border-radius:8px; padding:6px 12px; font-size:13px; font-weight:700; cursor:pointer; }
+    .view-toggle button.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .assign-card { cursor:pointer; transition:transform .12s; }
+    .assign-card:hover { transform:translateY(-2px); }
+    .assign-card.locked { opacity:.55; cursor:not-allowed; }
+    .assign-card.locked:hover { transform:none; }
+    .deadline-badge { font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; }
+    .deadline-open { background:rgba(34,197,94,.12); color:#16a34a; }
+    .deadline-soon { background:rgba(245,158,11,.14); color:#d97706; }
+    .deadline-locked { background:rgba(239,68,68,.12); color:#dc2626; }
+    .my-sub-card { border-left:4px solid var(--primary); }
+    .my-sub-card.graded { border-left-color:#22c55e; }
+    .grade-chip { display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:10px; font-size:18px; font-weight:800; color:#fff; }
+    .grade-chip.A { background:#22c55e; } .grade-chip.B { background:#3b82f6; } .grade-chip.C { background:#f59e0b; } .grade-chip.D { background:#f97316; } .grade-chip.F { background:#ef4444; }
+    .attach-preview { max-width:100%; max-height:240px; border-radius:10px; margin-top:10px; border:1px solid var(--border); }
+    .file-upload-area { border:2px dashed var(--border); border-radius:12px; padding:18px; text-align:center; cursor:pointer; margin-top:10px; }
+    .file-upload-area:hover { border-color:var(--primary); }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="navbar-brand"><span class="brand-mark" data-icon="brain"></span> <span>Feranmi Smart Learning</span></a>
+      <button class="mobile-toggle" type="button" onclick="document.getElementById('nav-links').classList.toggle('show')" aria-label="Menu"><span data-icon="menu"></span></button>
+      <div class="navbar-links" id="nav-links">
+        <a href="courses.html"><span data-icon="book"></span> Courses</a>
+        <a href="certification.html"><span data-icon="award"></span> Certification</a>
+        <a href="assignments.html" class="active"><span data-icon="assignment"></span> Assignments</a>
+        <a href="discussion.html"><span data-icon="message"></span> Discussion</a>
+        <div class="nav-divider"></div>
+        <button type="button" class="theme-toggle" id="theme-toggle" onclick="Utils.toggleDarkMode(); hydrateIcons(document);" aria-label="Theme"><span data-icon="moon"></span></button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="section" style="padding-top:28px;">
+    <div class="container" style="max-width:1000px;">
+      <div class="section-header" style="text-align:left;margin-bottom:14px;">
+        <div class="section-badge"><span data-icon="assignment"></span> Assignments</div>
+        <h2>Course <span class="gradient-text">Assignments</span></h2>
+        <p>Filter by course, solve in the code lab, and track your grades.</p>
+      </div>
+
+      <!-- View Toggle -->
+      <div class="view-toggle" id="view-toggle">
+        <button type="button" class="active" data-view="assignments">Assignments</button>
+        <button type="button" data-view="submissions">My Submissions & Grades</button>
+      </div>
+
+      <!-- Course Tabs -->
+      <div class="assign-tabs" id="course-tabs"></div>
+
+      <!-- Assignments List -->
+      <div id="assign-list">
+        <div class="card text-center" style="padding:48px;"><div class="spinner" style="margin:0 auto 12px;"></div><p class="text-muted">Loading assignments...</p></div>
+      </div>
+
+      <!-- My Submissions -->
+      <div id="my-submissions" style="display:none;">
+        <div class="card text-center" style="padding:48px;"><div class="spinner" style="margin:0 auto 12px;"></div><p class="text-muted">Loading submissions...</p></div>
+      </div>
+
+      <!-- Workspace -->
+      <div id="assign-workspace" style="display:none;">
+        <div class="card" style="padding:22px;">
+          <div class="flex-between" style="flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <div>
+              <div class="text-sm text-muted" id="ws-course"></div>
+              <h2 style="margin:4px 0;" id="ws-title">Assignment</h2>
+              <div class="text-sm" id="ws-deadline"></div>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="btn-close-ws">Close</button>
+          </div>
+          <div class="note-box mb-3" id="ws-desc"></div>
+          <div id="ws-attachment"></div>
+          <div class="section-title" style="margin-top:16px;"><div class="section-icon" data-icon="code"></div> Solve in Code Editor</div>
+          <div id="assign-editor"></div>
+          <div style="margin-top:16px;">
+            <label style="font-weight:600;font-size:13px;">Notes for your teacher</label>
+            <textarea id="ws-notes" class="form-control mt-1" rows="3" placeholder="Explain your approach..."></textarea>
+            <label style="font-weight:600;font-size:13px;margin-top:12px;">Upload file (optional — screenshot, ZIP, etc.)</label>
+            <div class="file-upload-area" id="ws-file-area">
+              <span data-icon="upload"></span> Click or drag to upload a file (max 5MB)
+              <input type="file" id="ws-file-input" hidden>
+            </div>
+            <div id="ws-file-preview" style="margin-top:8px;"></div>
+            <button class="btn btn-success btn-round mt-3" id="btn-submit-assign" style="width:100%;"><span data-icon="check"></span> Submit to Admin</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer"><div class="container"><p>Feranmi Smart Learning Platform &copy; 2025</p><p style="margin-top:8px;"><a href="admin-login.html" style="color:var(--primary);font-size:13px;">Admin Login</a></p></div></footer>
+
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/utils.js?v=20260925b"></script>
+  <script src="js/auth.js?v=20260925b"></script>
+  <script src="js/code-editor.js?v=20260925b"></script>
+  <script>
+(function(){
+  "use strict";
+  var currentAssignment = null;
+  var editorId = null;
+  var activeTab = 'All';
+  var activeView = 'assignments';
+  var allAssignments = [];
+  var allSubmissions = [];
+  var uploadedFileUrl = null;
+  var selectedFile = null;
+
+  function hydrateIcons(root) {
+    root = root || document;
+    if (!window.Utils || !Utils.icon) return;
+    root.querySelectorAll('[data-icon]').forEach(function(el) {
+      var n = el.getAttribute('data-icon');
+      if (n) el.innerHTML = Utils.icon(n, el.classList.contains('section-icon') ? 22 : 16);
+    });
+    var t = document.getElementById('theme-toggle');
+    if (t && Utils.icon) t.innerHTML = Utils.icon(document.body.classList.contains('dark-mode') ? 'sun' : 'moon', 18);
+  }
+  window.hydrateIcons = hydrateIcons;
+
+  function deadlineStatus(dl) {
+    if (!dl) return { label: 'No deadline', cls: 'deadline-open', locked: false };
+    var now = new Date(); now.setHours(0,0,0,0);
+    var d = new Date(dl + 'T23:59:59');
+    var diff = d - now;
+    if (diff < 0) return { label: 'Past deadline', cls: 'deadline-locked', locked: true };
+    if (diff < 2 * 86400000) return { label: 'Due soon: ' + dl, cls: 'deadline-soon', locked: false };
+    return { label: 'Due: ' + dl, cls: 'deadline-open', locked: false };
+  }
+
+  function courseTabs() {
+    var counts = { All: allAssignments.length };
+    allAssignments.forEach(function(a) {
+      var c = a.data.course || 'All';
+      counts[c] = (counts[c] || 0) + 1;
+    });
+    var courses = ['All'];
+    allAssignments.forEach(function(a) {
+      var c = a.data.course || 'All';
+      if (courses.indexOf(c) === -1) courses.push(c);
+    });
+    var html = '';
+    courses.forEach(function(c) {
+      html += '<button type="button" class="assign-tab' + (activeTab === c ? ' active' : '') + '" data-course="' + Utils.escapeHtml(c) + '">' +
+        Utils.escapeHtml(c) + '<span class="tab-count">' + (counts[c] || 0) + '</span></button>';
+    });
+    document.getElementById('course-tabs').innerHTML = html;
+    document.querySelectorAll('.assign-tab').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        activeTab = btn.getAttribute('data-course');
+        courseTabs();
+        if (activeView === 'assignments') renderAssignments();
+        else renderSubmissions();
+      });
+    });
+  }
+
+  function renderAssignments() {
+    var box = document.getElementById('assign-list');
+    var filtered = activeTab === 'All' ? allAssignments : allAssignments.filter(function(a) { return a.data.course === activeTab; });
+    if (!filtered.length) {
+      box.innerHTML = '<div class="card text-center" style="padding:40px;"><p class="text-muted">No assignments' + (activeTab !== 'All' ? ' for ' + Utils.escapeHtml(activeTab) : '') + ' yet.</p></div>';
+      return;
+    }
+    var html = '<div class="courses-grid">';
+    filtered.forEach(function(a) {
+      var d = a.data;
+      var ds = deadlineStatus(d.deadline);
+      var icon = Utils.courseIconName ? Utils.courseIconName(d.course || 'All') : 'assignment';
+      var hasAttach = !!(d.attachmentUrl || d.attachmentName);
+      html +=
+        '<div class="card assign-card' + (ds.locked ? ' locked' : '') + '" data-id="' + a.id + '">' +
+          '<div class="course-icon" data-icon="' + icon + '" style="margin-bottom:10px;"></div>' +
+          '<div class="flex-between" style="gap:8px;flex-wrap:wrap;">' +
+            '<span class="badge badge-primary">' + Utils.escapeHtml(d.course || 'All') + '</span>' +
+            '<span class="deadline-badge ' + ds.cls + '">' + ds.label + '</span>' +
+          '</div>' +
+          '<h3 style="margin:10px 0 6px;">' + Utils.escapeHtml(d.title || 'Untitled') + '</h3>' +
+          '<p class="course-desc">' + Utils.escapeHtml((d.description || '').slice(0, 140)) + ((d.description || '').length > 140 ? '...' : '') + '</p>' +
+          (hasAttach ? '<div class="text-sm text-muted" style="margin-top:6px;"><span data-icon="file"></span> Attachment included</div>' : '') +
+          '<button type="button" class="btn ' + (ds.locked ? 'btn-outline' : 'btn-primary') + ' btn-round btn-sm mt-2" data-open="' + a.id + '" ' + (ds.locked ? 'disabled' : '') + '>' +
+            (ds.locked ? 'Locked (Past Deadline)' : 'Solve') +
+          '</button>' +
+        '</div>';
+    });
+    html += '</div>';
+    box.innerHTML = html;
+    hydrateIcons(box);
+    box.querySelectorAll('[data-open]:not([disabled])').forEach(function(btn) {
+      btn.addEventListener('click', function(e) { e.stopPropagation(); openAssignment(btn.getAttribute('data-open')); });
+    });
+    box.querySelectorAll('.assign-card:not(.locked)').forEach(function(card) {
+      card.addEventListener('click', function() { openAssignment(card.getAttribute('data-id')); });
+    });
+  }
+
+  function renderSubmissions() {
+    var box = document.getElementById('my-submissions');
+    var filtered = activeTab === 'All' ? allSubmissions : allSubmissions.filter(function(s) { return s.data.course === activeTab; });
+    if (!filtered.length) {
+      box.innerHTML = '<div class="card text-center" style="padding:40px;"><p class="text-muted">No submissions' + (activeTab !== 'All' ? ' for ' + Utils.escapeHtml(activeTab) : '') + ' yet.</p></div>';
+      return;
+    }
+    var html = '';
+    filtered.forEach(function(s) {
+      var d = s.data;
+      var graded = !!(d.grade || d.gradeStatus === 'graded');
+      var date = d.createdAt && d.createdAt.seconds ? new Date(d.createdAt.seconds * 1000).toLocaleString() : '';
+      html +=
+        '<div class="card mb-2 my-sub-card' + (graded ? ' graded' : '') + '" style="padding:16px;">' +
+          '<div class="flex-between" style="gap:12px;flex-wrap:wrap;align-items:center;">' +
+            '<div style="flex:1;min-width:200px;">' +
+              '<div class="flex-between" style="gap:8px;flex-wrap:wrap;">' +
+                '<span class="badge badge-primary">' + Utils.escapeHtml(d.course || '') + '</span>' +
+                (graded ? '<span class="badge badge-success">Graded</span>' : '<span class="badge badge-warning">Pending</span>') +
+              '</div>' +
+              '<h3 style="margin:8px 0 4px;font-size:16px;">' + Utils.escapeHtml(d.assignmentTitle || d.title || 'Submission') + '</h3>' +
+              '<div class="text-sm text-muted">' + date + '</div>' +
+              (d.notes ? '<div class="text-sm" style="margin-top:6px;"><strong>Your notes:</strong> ' + Utils.escapeHtml(d.notes.slice(0, 120)) + '</div>' : '') +
+              (d.feedback ? '<div class="note-box mt-2" style="padding:10px 12px;"><strong>Teacher feedback:</strong><br>' + Utils.escapeHtml(d.feedback) + '</div>' : '') +
+              (d.fileUrl ? '<div class="mt-2"><a href="' + Utils.escapeHtml(d.fileUrl) + '" target="_blank" class="btn btn-outline btn-sm btn-round"><span data-icon="download"></span> View uploaded file</a></div>' : '') +
+            '</div>' +
+            (graded ? '<div class="grade-chip ' + Utils.escapeHtml(d.grade || 'F') + '">' + Utils.escapeHtml(d.grade || '?') + '</div>' : '') +
+          '</div>' +
+        '</div>';
+    });
+    box.innerHTML = html;
+    hydrateIcons(box);
+  }
+
+  function openAssignment(id) {
+    var found = null;
+    for (var i = 0; i < allAssignments.length; i++) if (allAssignments[i].id === id) found = allAssignments[i];
+    if (!found) return;
+    var ds = deadlineStatus(found.data.deadline);
+    if (ds.locked) { Utils.showToast('This assignment is past its deadline', 'warning'); return; }
+    currentAssignment = found;
+    uploadedFileUrl = null;
+    selectedFile = null;
+    document.getElementById('assign-list').style.display = 'none';
+    document.getElementById('my-submissions').style.display = 'none';
+    document.getElementById('course-tabs').style.display = 'none';
+    document.getElementById('view-toggle').style.display = 'none';
+    document.getElementById('assign-workspace').style.display = 'block';
+    document.getElementById('ws-course').textContent = (found.data.course || 'All') + ' Assignment';
+    document.getElementById('ws-title').textContent = found.data.title || 'Assignment';
+    document.getElementById('ws-deadline').textContent = ds.label;
+    document.getElementById('ws-desc').innerHTML = '<strong>Instructions:</strong><br>' + Utils.escapeHtml(found.data.description || '');
+    document.getElementById('ws-notes').value = '';
+    document.getElementById('ws-file-preview').innerHTML = '';
+
+    // Show admin attachment if any
+    var attachBox = document.getElementById('ws-attachment');
+    if (found.data.attachmentUrl) {
+      var ext = (found.data.attachmentName || '').split('.').pop().toLowerCase();
+      if (['jpg','jpeg','png','gif','webp','svg'].indexOf(ext) !== -1) {
+        attachBox.innerHTML = '<div class="text-sm text-muted mb-1"><span data-icon="file"></span> Instructor attachment:</div><img src="' + Utils.escapeHtml(found.data.attachmentUrl) + '" class="attach-preview" alt="Attachment">';
+      } else {
+        attachBox.innerHTML = '<div class="text-sm text-muted mb-1"><span data-icon="file"></span> Instructor attachment:</div><a href="' + Utils.escapeHtml(found.data.attachmentUrl) + '" target="_blank" class="btn btn-outline btn-sm btn-round"><span data-icon="download"></span> ' + Utils.escapeHtml(found.data.attachmentName || 'Download file') + '</a>';
+      }
+    } else {
+      attachBox.innerHTML = '';
+    }
+
+    var mode = CodeEditor.modeForCourse ? CodeEditor.modeForCourse(found.data.course || 'HTML') : 'web';
+    editorId = CodeEditor.mount(document.getElementById('assign-editor'), {
+      id: 'assign_editor', mode: 'web', forceWeb: true,
+      includePython: mode === 'web+python' || mode === 'python',
+      height: 380, showRun: true, showCopy: true
+    });
+    hydrateIcons(document.getElementById('assign-workspace'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function closeWorkspace() {
+    document.getElementById('assign-workspace').style.display = 'none';
+    document.getElementById('assign-list').style.display = activeView === 'assignments' ? 'block' : 'none';
+    document.getElementById('my-submissions').style.display = activeView === 'submissions' ? 'block' : 'none';
+    document.getElementById('course-tabs').style.display = 'flex';
+    document.getElementById('view-toggle').style.display = 'flex';
+    currentAssignment = null;
+  }
+
+  async function uploadFile(file) {
+    if (!file) return null;
+    if (file.size > 5 * 1024 * 1024) { Utils.showToast('File must be under 5MB', 'error'); return null; }
+    try {
+      var formData = new FormData();
+      formData.append('file', file);
+      formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+      formData.append('folder', 'smart-learning/assignments');
+      var res = await fetch('https://api.cloudinary.com/v1_1/' + CLOUDINARY_CLOUD_NAME + '/auto/upload', { method: 'POST', body: formData });
+      var data = await res.json();
+      return data.secure_url || null;
+    } catch (e) { console.error(e); return null; }
+  }
+
+  async function submitAssignmentSolution() {
+    if (!currentAssignment) return;
+    var notes = document.getElementById('ws-notes').value || '';
+    var code = editorId ? CodeEditor.getValue(editorId) : null;
+    try {
+      Utils.showLoading('Submitting...');
+      // Upload file if selected
+      var fileUrl = null;
+      if (selectedFile) {
+        fileUrl = await uploadFile(selectedFile);
+      }
+      var name = (Auth.userProfile && Auth.userProfile.displayName) || (Auth.currentUser && Auth.currentUser.displayName) || 'Student';
+      var payload = {
+        assignmentId: currentAssignment.id,
+        assignmentTitle: currentAssignment.data.title || '',
+        course: currentAssignment.data.course || 'All',
+        userId: Auth.currentUser.uid,
+        userName: name,
+        userEmail: Auth.currentUser.email || '',
+        notes: notes,
+        code: code,
+        fileUrl: fileUrl || null,
+        status: 'submitted',
+        gradeStatus: 'submitted',
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      var ref = await db.collection('assignment_submissions').add(payload);
+
+      // Notify admins
+      try {
+        var admins = await db.collection('users').where('role', '==', 'admin').get();
+        var batch = db.batch();
+        admins.forEach(function(d) {
+          var nref = db.collection('notifications').doc();
+          batch.set(nref, {
+            userId: d.id, type: 'assignment_submission',
+            title: 'New assignment submission',
+            message: name + ' submitted "' + (payload.assignmentTitle) + '" (' + payload.course + ').',
+            status: 'unread',
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        });
+        var aref = db.collection('admin_notifications').doc();
+        batch.set(aref, {
+          type: 'assignment_submission', userId: Auth.currentUser.uid,
+          userName: name, assignmentTitle: payload.assignmentTitle,
+          submissionId: ref.id, course: payload.course, status: 'unread',
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        await batch.commit();
+      } catch (ne) { console.error('admin notify', ne); }
+
+      Utils.hideLoading();
+      Utils.showToast('Submitted! Admin will grade it.', 'success');
+      closeWorkspace();
+      await loadMySubmissions();
+    } catch (e) {
+      Utils.hideLoading();
+      Utils.showToast('Error: ' + e.message, 'error');
+    }
+  }
+
+  async function loadAssignments() {
+    try {
+      var snap = await db.collection('assignments').get();
+      allAssignments = [];
+      snap.forEach(function(d) { allAssignments.push({ id: d.id, data: d.data() }); });
+      allAssignments.sort(function(a, b) { return ((b.data.createdAt && b.data.createdAt.seconds) || 0) - ((a.data.createdAt && a.data.createdAt.seconds) || 0); });
+    } catch (e) { console.error(e); allAssignments = []; }
+    courseTabs();
+    renderAssignments();
+  }
+
+  async function loadMySubmissions() {
+    if (!auth.currentUser) return;
+    try {
+      var snap = await db.collection('assignment_submissions').where('userId', '==', auth.currentUser.uid).get();
+      allSubmissions = [];
+      snap.forEach(function(d) { allSubmissions.push({ id: d.id, data: d.data() }); });
+      allSubmissions.sort(function(a, b) { return ((b.data.createdAt && b.data.createdAt.seconds) || 0) - ((a.data.createdAt && a.data.createdAt.seconds) || 0); });
+      // also load project submissions
+      var snap2 = await db.collection('project_submissions').where('userId', '==', auth.currentUser.uid).get();
+      snap2.forEach(function(d) {
+        var x = d.data() || {};
+        allSubmissions.push({ id: d.id, data: Object.assign({}, x, { assignmentTitle: x.topic || x.lessonDay || 'Lesson Project', course: x.course || x.category || '' }) });
+      });
+      allSubmissions.sort(function(a, b) { return ((b.data.createdAt && b.data.createdAt.seconds) || 0) - ((a.data.createdAt && a.data.createdAt.seconds) || 0); });
+    } catch (e) { console.error(e); }
+  }
+
+  function switchView(view) {
+    activeView = view;
+    document.querySelectorAll('#view-toggle button').forEach(function(b) { b.classList.toggle('active', b.getAttribute('data-view') === view); });
+    document.getElementById('assign-list').style.display = view === 'assignments' ? 'block' : 'none';
+    document.getElementById('my-submissions').style.display = view === 'submissions' ? 'block' : 'none';
+    if (view === 'assignments') renderAssignments();
+    else renderSubmissions();
+  }
+
+  document.addEventListener('DOMContentLoaded', async function() {
+    hydrateIcons(document);
+    var user = await Utils.waitForAuth();
+    if (!user) { window.location.href = 'login.html'; return; }
+    var maxW = 20;
+    while (!Auth.userProfile && maxW > 0) { await new Promise(function(r) { setTimeout(r, 200); }); maxW--; }
+    if (Auth.isPending && Auth.isPending()) { window.location.href = 'pending.html'; return; }
+    if (Auth.updateNavbar) Auth.updateNavbar();
+    hydrateIcons(document);
+
+    // auto-select course tab from session if came from lesson
+    var fromCourse = sessionStorage.getItem('currentCourse');
+    if (fromCourse) activeTab = fromCourse;
+
+    await loadAssignments();
+    await loadMySubmissions();
+
+    // view toggle
+    document.querySelectorAll('#view-toggle button').forEach(function(btn) {
+      btn.addEventListener('click', function() { switchView(btn.getAttribute('data-view')); });
+    });
+
+    // close workspace
+    document.getElementById('btn-close-ws').addEventListener('click', closeWorkspace);
+    document.getElementById('btn-submit-assign').addEventListener('click', submitAssignmentSolution);
+
+    // file upload
+    var fileArea = document.getElementById('ws-file-area');
+    var fileInput = document.getElementById('ws-file-input');
+    fileArea.addEventListener('click', function() { fileInput.click(); });
+    fileArea.addEventListener('dragover', function(e) { e.preventDefault(); fileArea.style.borderColor = 'var(--primary)'; });
+    fileArea.addEventListener('dragleave', function() { fileArea.style.borderColor = ''; });
+    fileArea.addEventListener('drop', function(e) { e.preventDefault(); fileArea.style.borderColor = ''; if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]); });
+    fileInput.addEventListener('change', function() { if (fileInput.files.length) handleFile(fileInput.files[0]); });
+
+    function handleFile(file) {
+      if (file.size > 5 * 1024 * 1024) { Utils.showToast('File must be under 5MB', 'error'); return; }
+      selectedFile = file;
+      var preview = document.getElementById('ws-file-preview');
+      if (file.type.startsWith('image/')) {
+        var reader = new FileReader();
+        reader.onload = function(ev) { preview.innerHTML = '<img src="' + ev.target.result + '" class="attach-preview" alt="Upload preview">'; };
+        reader.readAsDataURL(file);
+      } else {
+        preview.innerHTML = '<div class="text-sm"><span data-icon="file"></span> ' + Utils.escapeHtml(file.name) + ' (' + Math.round(file.size / 1024) + ' KB)</div>';
+        hydrateIcons(preview);
+      }
+    }
+
+    setTimeout(function() { hydrateIcons(document); }, 400);
+  });
+})();
+  </script>
+  <script src="js/protect.js?v=20260925b"></script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web Design &amp; Development Certification - Feranmi Smart Learning</title>
+  <link rel="stylesheet" href="css/styles.css?v=20260925b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%236C63FF'/%3E%3Ctext x='50' y='68' text-anchor='middle' font-size='56' font-family='Arial' font-weight='700' fill='white'%3EF%3C/text%3E%3C/svg%3E">
+  <style>
+    .cert-page-hero { background:linear-gradient(135deg, var(--primary), var(--primary-dark)); color:#fff; padding:34px 0 30px; }
+    .cert-page-hero h1 { color:#fff; margin:0 0 8px; font-size:30px; }
+    .cert-page-hero p { color:rgba(255,255,255,.9); margin:0 0 16px; max-width:720px; }
+    .cert-hero-badges { display:flex; gap:8px; flex-wrap:wrap; }
+    .cert-hero-badges span { background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.3); color:#fff; font-size:12px; font-weight:700; padding:6px 12px; border-radius:999px; }
+  </style>
+</head>
+<body data-brand="Feranmi Smart Learning">
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="navbar-brand"><span id="brand-icon"></span> Feranmi Smart Learning</a>
+      <button class="mobile-toggle" onclick="document.getElementById('nav-links').classList.toggle('show')" aria-label="Menu"><span data-icon="menu"></span></button>
+      <div class="navbar-links" id="nav-links">
+        <a href="index.html"><span data-icon="home"></span> Home</a>
+        <a href="courses.html"><span data-icon="book"></span> Courses</a>
+        <a href="certification.html" class="active"><span data-icon="award"></span> Certification</a>
+        <a href="assignments.html"><span data-icon="assignment"></span> Assignments</a>
+        <a href="discussion.html"><span data-icon="message"></span> Discussion</a>
+        <a href="leaderboard.html"><span data-icon="trophy"></span> Leaderboard</a>
+        <div class="nav-divider"></div>
+        <button onclick="Utils.toggleDarkMode(); if(window.hydrateIcons)hydrateIcons(document);" class="theme-toggle" id="theme-toggle" aria-label="Theme"><span data-icon="moon"></span></button>
+        <a href="login.html" class="btn btn-outline btn-sm btn-round"><span data-icon="login"></span> Login</a>
+        <a href="register.html" class="btn btn-primary btn-sm btn-round"><span data-icon="user"></span> Sign Up</a>
+        <a href="admin-login.html" class="btn btn-ghost btn-sm btn-round"><span data-icon="admin"></span> Admin</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="cert-page-hero">
+    <div class="container">
+      <div class="cert-eyebrow" style="color:rgba(255,255,255,.85);">Professional certification programme</div>
+      <h1>Web Design &amp; Development Certification</h1>
+      <p>Finish the required courses, pass the lesson quizzes, then build and host <b>one real website</b> as your capstone project. When your work is graded, you receive a numbered professional certificate that anyone can verify online.</p>
+      <!--CERT-CATEGORY-BLOCK-->
+      <div class="cert-hero-badges">
+        <span>Frontend track: HTML · CSS · JavaScript</span>
+        <span>Full-Stack track: + React · Backend · Git &amp; GitHub</span>
+        <span>5 capstone projects to choose from</span>
+        <span>React &amp; Backend are quiz-assessed (no extra project)</span>
+      </div>
+      <!--/CERT-CATEGORY-BLOCK-->
+      <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="btn btn-outline btn-round" href="docs/Web-Design-Development-Capstone-Briefs.pdf" target="_blank" rel="noopener" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.5);"><span data-icon="download"></span> Download project briefs (PDF)</a>
+        <a class="btn btn-outline btn-round" href="#cert-verify" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5);"><span data-icon="shield"></span> Verify a certificate</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:26px;">
+    <div class="container">
+      <div id="cert-root">
+        <div class="card text-center" style="padding:44px;"><div class="spinner" style="margin:0 auto 12px;"></div><p class="text-muted">Loading your certification dashboard...</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <div class="card" id="cert-verify">
+        <div class="section-title"><div class="section-icon" data-icon="shield"></div> Verify a certificate</div>
+        <p class="text-muted text-sm">Every certificate issued has a unique code (for example <b>FS-2026-AB12CD</b>). Employers, schools and clients can check it here — no login needed.</p>
+        <div class="cert-verify-box">
+          <input class="form-control" id="verify-code-input" placeholder="Enter certificate code e.g. FS-2026-AB12CD" autocomplete="off">
+          <button type="button" class="btn btn-primary btn-round" id="verify-code-btn"><span data-icon="search"></span> Verify</button>
+        </div>
+        <div id="verify-code-result"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Feranmi Smart Learning Platform &copy; 2025</p>
+      <p style="margin-top:8px;"><a href="admin-login.html" style="color:var(--primary);font-size:13px;">Admin Login</a></p>
+    </div>
+  </footer>
+
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-storage-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/utils.js?v=20260925b"></script>
+  <script src="js/auth.js?v=20260925b"></script>
+  <script src="js/certificates.js?v=20260925b"></script>
+  <script src="js/lessons-data.js"></script>
+  <script src="js/certification-config.js?v=20260925b"></script>
+  <script src="js/certification.js?v=20260925b"></script>
+  <script>
+    function hydrateIcons(root) {
+      root = root || document;
+      if (!window.Utils || !Utils.icon) return;
+      var nodes = root.querySelectorAll('[data-icon]');
+      for (var i = 0; i < nodes.length; i++) {
+        var el = nodes[i], n = el.getAttribute('data-icon');
+        if (!n) continue;
+        if (el.innerHTML && el.innerHTML.indexOf('<svg') !== -1) continue;
+        el.innerHTML = Utils.icon(n, 18);
+      }
+      var b = document.getElementById('brand-icon');
+      if (b && !b.innerHTML) b.innerHTML = Utils.icon('brain', 22);
+      var t = document.getElementById('theme-toggle');
+      if (t) t.innerHTML = Utils.icon(document.body.classList.contains('dark-mode') ? 'sun' : 'moon', 18);
+    }
+    window.hydrateIcons = hydrateIcons;
+
+    document.addEventListener('DOMContentLoaded', async function () {
+      hydrateIcons(document);
+      var user = null;
+      try { user = await Utils.waitForAuth(); } catch (e) {}
+      if (user) {
+        var tries = 20;
+        while (!Auth.userProfile && tries > 0) { await new Promise(function (r) { setTimeout(r, 200); }); tries--; }
+        try { if (Auth.updateNavbar) Auth.updateNavbar(); } catch (e) {}
+      }
+      if (window.CertProgram) {
+        try { await CertProgram.mountHub(); } catch (e) {
+          console.error(e);
+          var r = document.getElementById('cert-root');
+          if (r) r.innerHTML = '<div class="card text-center" style="padding:34px;"><h3>Could not load your certification</h3><p class="text-muted">' + Utils.escapeHtml(e.message || String(e)) + '</p></div>';
+        }
+      }
+      hydrateIcons(document);
+    });
+  </script>
+  <script src="js/protect.js?v=20260925b"></script>
+</body>
+</html>

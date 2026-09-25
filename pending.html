@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account Pending - Feranmi Smart Learning</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="navbar-brand">
+        <div class="brand-icon">🎓</div>
+        Feranmi Smart Learning
+      </a>
+      <div class="navbar-links">
+        <button onclick="Utils.toggleDarkMode()" class="theme-toggle" id="theme-toggle">🌙</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="pending-page">
+    <div class="card pending-card fade-in">
+      <div style="font-size:80px;margin-bottom:20px;">⏳</div>
+      <h2 style="font-size:26px;font-weight:800;margin-bottom:10px;">Account Pending Approval</h2>
+      <p style="color:var(--text-muted);margin-bottom:24px;line-height:1.7;">
+        Your account has been created successfully! 🎉<br><br>
+        An administrator needs to <strong>verify and approve</strong> your account before you can access the learning platform.<br><br>
+        This usually takes a few hours. Please check back later.
+      </p>
+      <div style="background:rgba(108,99,255,0.06);border:1px solid rgba(108,99,255,0.15);border-radius:var(--radius-sm);padding:16px;margin-bottom:24px;">
+        <p style="font-size:13px;color:var(--primary);font-weight:600;">💡 What happens next?</p>
+        <p style="font-size:13px;color:var(--text-muted);margin-top:6px;">
+          1. Admin reviews your registration<br>
+          2. Your account gets approved ✅<br>
+          3. Login and start learning! 🚀
+        </p>
+      </div>
+      <div class="btn-group" style="justify-content:center;">
+        <button class="btn btn-primary btn-round" onclick="checkStatus()">🔄 Check Status</button>
+        <button class="btn btn-outline btn-round" onclick="Auth.logout()">🚪 Logout</button>
+      </div>
+      <div id="status-message" style="margin-top:16px;"></div>
+    </div>
+  </div>
+
+  <footer class="footer"><div class="container"><p>🎓 Feranmi Smart Learning Platform &copy; 2025</p></div><div class="container no-print" style="text-align:center;padding-bottom:12px;"><a href="admin-login.html" style="font-size:13px;color:var(--primary);">Admin Login</a></div>
+  </footer>
+
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-storage-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    async function checkStatus() {
+      var user = await Utils.waitForAuth();
+      if (!user) { window.location.href = 'login.html'; return; }
+      await Auth.loadUserProfile(user.uid);
+      if (Auth.isApproved()) {
+        Utils.showToast('🎉 Your account is approved!', 'success');
+        setTimeout(function() { window.location.href = 'courses.html'; }, 1500);
+      } else if (Auth.userProfile && Auth.userProfile.status === 'rejected') {
+        document.getElementById('status-message').innerHTML =
+          '<div style="background:rgba(229,62,62,0.08);border:1px solid rgba(229,62,62,0.2);border-radius:var(--radius-sm);padding:12px;color:var(--danger);font-size:13px;">❌ Your account has been rejected. Please contact the administrator.</div>';
+      } else {
+        Utils.showToast('⏳ Still pending approval...', 'info');
+      }
+    }
+    // Auto-redirect if already approved
+    document.addEventListener('DOMContentLoaded', async function() {
+      var user = await Utils.waitForAuth();
+      if (!user) { window.location.href = 'login.html'; return; }
+      await new Promise(function(r){setTimeout(r,1000);});
+      if (Auth.isApproved()) { window.location.href = 'courses.html'; }
+    });
+  </script>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.Utils && Utils.icon) {
+        var nodes = document.querySelectorAll('[data-icon]');
+        for (var i=0;i<nodes.length;i++) {
+          var n = nodes[i].getAttribute('data-icon');
+          if (n) nodes[i].innerHTML = Utils.icon(n, nodes[i].classList.contains('course-icon') || nodes[i].classList.contains('feature-icon') ? 28 : 18);
+        }
+        var brand = document.getElementById('brand-icon');
+        if (brand) brand.innerHTML = Utils.icon('book', 22);
+        var theme = document.getElementById('theme-toggle');
+        if (theme) theme.innerHTML = Utils.icon(document.body.classList.contains('dark-mode') ? 'sun' : 'moon', 18);
+      }
+    });
+  </script>
+  <script src="js/protect.js"></script>
+</body>
+</html>

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile - Feranmi Smart Learning</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+</head>
+<body data-brand="Feranmi Smart Learning">
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="navbar-brand"><div class="brand-icon">🎓</div> Feranmi Smart Learning</a>
+      <button class="mobile-toggle" onclick="document.getElementById('nav-links').classList.toggle('show')">☰</button>
+      <div class="navbar-links" id="nav-links">
+        <a href="index.html"><span data-icon="home"></span> Home</a>
+        <a href="courses.html"><span data-icon="book"></span> Courses</a>
+        <a href="certification.html"><span data-icon="award"></span> Certification</a>
+        <a href="assignments.html"><span data-icon="assignment"></span> Assignments</a>
+        <a href="discussion.html"><span data-icon="message"></span> Discussion</a>
+        <a href="leaderboard.html"><span data-icon="trophy"></span> Leaderboard</a>
+        <div class="nav-divider"></div>
+        <button onclick="Utils.toggleDarkMode(); if(window.hydrateIcons)hydrateIcons(document);" class="theme-toggle" id="theme-toggle" aria-label="Theme"><span data-icon="moon"></span></button>
+        <a href="login.html" class="btn btn-outline btn-sm btn-round"><span data-icon="login"></span> Login</a>
+        <a href="register.html" class="btn btn-primary btn-sm btn-round"><span data-icon="user"></span> Sign Up</a>
+        <a href="admin-login.html" class="btn btn-ghost btn-sm btn-round"><span data-icon="admin"></span> Admin</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="section" style="padding-top:24px;">
+    <div class="container" style="max-width:800px;">
+      <!-- Profile Header -->
+      <div class="card profile-header-card fade-in mb-3" id="profile-header">
+        <div class="spinner" style="margin:0 auto;position:relative;z-index:1;"></div>
+      </div>
+
+      <!-- Stats -->
+      <div class="admin-stats mb-3" id="profile-stats"></div>
+
+      <!-- Notifications — compact button that opens popup -->
+      <div class="card mb-3 card-hover" id="notifications-card" style="display:none;cursor:pointer;" onclick="openNotifModal()">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--primary),rgba(108,99,255,0.6));display:flex;align-items:center;justify-content:center;font-size:20px;">🔔</div>
+            <div>
+              <div style="font-weight:700;font-size:16px;">Notifications</div>
+              <div style="font-size:13px;color:var(--text-muted);" id="notif-summary">No notifications</div>
+            </div>
+          </div>
+          <span class="btn btn-primary btn-sm" style="border-radius:20px;">View All →</span>
+        </div>
+      </div>
+
+      <!-- Notification Modal (hidden) -->
+      <div class="modal-overlay" id="notif-modal">
+        <div class="modal" style="max-width:500px;max-height:80vh;">
+          <div class="modal-header">
+            <h3>🔔 Notifications</h3>
+            <button class="modal-close" onclick="closeNotifModal()">✕</button>
+          </div>
+          <div id="notification-list" style="max-height:60vh;overflow-y:auto;"></div>
+        </div>
+      </div>
+
+      <!-- Quiz History -->
+      <div class="card mb-3">
+        <h3 style="margin-bottom:16px;">📋 Quiz History</h3>
+        <div id="quiz-history">
+          <div class="spinner" style="margin:0 auto;"></div>
+        </div>
+      </div>
+
+      <!-- Update Profile -->
+      <div class="card mb-3">
+        <h3 style="margin-bottom:16px;">⚙️ Update Profile</h3>
+        <form onsubmit="updateProfile(event)">
+          <div class="avatar-upload">
+            <div class="avatar-preview" onclick="document.getElementById('new-avatar').click()" id="new-avatar-preview">
+              <span style="font-size:28px;color:var(--text-muted);">📷</span>
+            </div>
+            <p>Click to change photo</p>
+            <input type="file" id="new-avatar" accept="image/*" hidden onchange="previewNewAvatar(event)">
+          </div>
+          <div class="form-group">
+            <label>👤 Display Name</label>
+            <input type="text" class="form-control" id="update-name" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block btn-round">💾 Save Changes</button>
+        </form>
+      </div>
+    </div>
+  
+  
+      
+      <div class="card mb-3" id="certified-user-banner" style="display:none;background:linear-gradient(135deg,rgba(34,197,94,0.08),rgba(108,99,255,0.06));border-color:rgba(34,197,94,0.25);">
+        <div class="flex-between" style="gap:12px;flex-wrap:wrap;align-items:center;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span class="course-completed-badge">CERTIFIED USER</span>
+            <div>
+              <strong>This learner is certified</strong>
+              <div class="text-sm text-muted" id="certified-user-summary">Course completion credentials available below</div>
+            </div>
+          </div>
+          <a href="#learning-certs-card" class="btn btn-primary btn-sm btn-round">View Certificates</a>
+        </div>
+      </div>
+
+      <div class="card mb-3" id="learning-certs-card" style="display:none;">
+        <h3 style="margin-bottom:12px;display:flex;align-items:center;gap:8px;"><span data-icon="certificate"></span> Course Certificates</h3>
+        <div id="learning-certs-list" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+        <div id="learning-certs-downloads" style="margin-top:12px;"></div>
+      </div>
+      <div class="card mb-3" id="pro-cert-card" style="display:none;">
+        <h3 style="margin-bottom:12px;display:flex;align-items:center;gap:8px;"><span data-icon="award"></span> Professional Certification</h3>
+        <p class="text-sm text-muted" style="margin:0 0 10px;">Web Design &amp; Development Certification — multi-course programme with a verified, numbered certificate.</p>
+        <div id="pro-cert-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn btn-outline btn-sm btn-round" href="certification.html"><span data-icon="award"></span> Certification dashboard</a>
+          <a class="btn btn-ghost btn-sm btn-round" href="docs/Web-Design-Development-Capstone-Briefs.pdf" target="_blank" rel="noopener"><span data-icon="download"></span> Project briefs</a>
+        </div>
+      </div>
+      <div class="card mb-3" id="learning-progress-card">
+        <h3 style="margin-bottom:12px;display:flex;align-items:center;gap:8px;"><span data-icon="chart"></span> Learning Progress</h3>
+        <div id="learning-progress-list"><p class="text-muted text-sm">Loading progress...</p></div>
+      </div>
+
+  </section>
+      </div>
+
+  <footer class="footer"><div class="container"><p>🎓 Feranmi Smart Learning Platform &copy; 2025</p></div></footer>
+
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-storage-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="js/certification-config.js?v=20260925b"></script>
+  <script src="js/certification.js?v=20260925b"></script>
+  <script src="js/certificates.js?v=20260925b"></script>
+  <script>
+    var newAvatarFile = null;
+    document.addEventListener('DOMContentLoaded', async function() {
+      var user = await Utils.waitForAuth();
+      if (!user) { window.location.href = 'login.html'; return; }
+      var maxW = 20;
+      while (!Auth.userProfile && maxW > 0) { await new Promise(function(r){setTimeout(r,200);}); maxW--; }
+      renderProfile();
+      loadHistory();
+      loadNotifications();
+      loadLearningProgress();
+    });
+
+    function renderProfile() {
+      var user = Auth.currentUser;
+      var p = Auth.userProfile || {};
+      var header = document.getElementById('profile-header');
+      var avatar = p.avatar
+        ? '<img src="'+p.avatar+'" alt="avatar" style="width:100%;height:100%;object-fit:cover;">'
+        : '<div class="avatar-placeholder" style="width:100%;height:100%;font-size:36px;">'+Utils.getInitials(p.displayName||'U')+'</div>';
+
+      header.innerHTML =
+        '<div class="profile-avatar">'+avatar+'</div>' +
+        '<h2 style="position:relative;z-index:1;">'+Utils.escapeHtml(p.displayName||'Student')+'</h2>' +
+        '<p style="color:var(--text-muted);position:relative;z-index:1;">'+Utils.escapeHtml(user.email)+'</p>' +
+        '<span class="badge '+(p.role==='admin'?'badge-danger':'badge-success')+'" style="position:relative;z-index:1;margin-top:8px;">'+(p.role==='admin'?'🔑 Admin':'🎓 Student')+'</span>';
+
+      document.getElementById('profile-stats').innerHTML =
+        '<div class="card admin-stat-card"><div class="stat-icon" style="background:rgba(108,99,255,0.12);">📝</div><div class="stat-info"><div class="stat-number">'+(p.totalQuizzes||0)+'</div><div class="stat-label">Quizzes</div></div></div>' +
+        '<div class="card admin-stat-card"><div class="stat-icon" style="background:rgba(67,233,123,0.12);">📊</div><div class="stat-info"><div class="stat-number">'+(p.averageScore||0)+'%</div><div class="stat-label">Avg Score</div></div></div>' +
+        '<div class="card admin-stat-card"><div class="stat-icon" style="background:rgba(255,101,132,0.12);">🏆</div><div class="stat-info"><div class="stat-number">'+(p.bestScore||0)+'%</div><div class="stat-label">Best Score</div></div></div>';
+
+      document.getElementById('update-name').value = p.displayName || '';
+      if (p.avatar) { document.getElementById('new-avatar-preview').innerHTML = '<img src="'+p.avatar+'" alt="avatar" style="width:100%;height:100%;object-fit:cover;">'; }
+    }
+
+    async function loadHistory() {
+      var el = document.getElementById('quiz-history');
+      try {
+        var snap = await db.collection('submissions').where('userId','==',auth.currentUser.uid).get();
+        var docs = [];
+        snap.forEach(function(d) { docs.push(d.data()); });
+        docs.sort(function(a,b) { return (b.submittedAt?b.submittedAt.seconds:0)-(a.submittedAt?a.submittedAt.seconds:0); });
+
+        if (docs.length === 0) { el.innerHTML = '<p class="text-center text-muted" style="padding:24px;">No quizzes taken yet. <a href="courses.html" style="color:var(--primary);">Start learning!</a></p>'; return; }
+        var html = '<div class="table-wrapper"><table class="data-table"><thead><tr><th>Course</th><th>Lesson</th><th>Score</th><th>Grade</th><th>Date</th></tr></thead><tbody>';
+        for (var i = 0; i < Math.min(docs.length, 20); i++) {
+          var s = docs[i];
+          var badge = s.percentage>=70?'badge-success':s.percentage>=40?'badge-warning':'badge-danger';
+          var date = s.submittedAt ? new Date(s.submittedAt.seconds*1000).toLocaleDateString() : 'N/A';
+          html += '<tr><td>'+Utils.escapeHtml(s.category||'')+'</td><td>'+Utils.escapeHtml(s.lessonDay||'')+'</td><td>'+s.score+'/'+s.total+' ('+s.percentage+'%)</td><td><span class="badge '+badge+'">'+s.grade+'</span></td><td>'+date+'</td></tr>';
+        }
+        html += '</tbody></table></div>';
+        el.innerHTML = html;
+      } catch(e) { el.innerHTML = '<p class="text-muted">Error loading history</p>'; }
+    }
+
+    async function loadNotifications() {
+      try {
+        var snap = await db.collection('notifications').where('userId','==',auth.currentUser.uid).get();
+        var notifs = [];
+        snap.forEach(function(d) { notifs.push({id:d.id, data:d.data()}); });
+        notifs.sort(function(a,b) { return (b.data.createdAt?b.data.createdAt.seconds:0)-(a.data.createdAt?a.data.createdAt.seconds:0); });
+
+        document.getElementById('notifications-card').style.display = 'block';
+        var unread = notifs.filter(function(n) { return n.data.status === 'unread'; }).length;
+        document.getElementById('notif-summary').textContent = notifs.length + ' notification' + (notifs.length !== 1 ? 's' : '') + (unread > 0 ? ' · ' + unread + ' new' : '');
+        if (notifs.length === 0) {
+          document.getElementById('notification-list').innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:24px;">No notifications yet</p>';
+          return;
+        }
+        var html = '';
+        for (var i = 0; i < notifs.length; i++) {
+          var n = notifs[i].data;
+          var unreadClass = n.status === 'unread' ? 'unread' : '';
+          var courseIcons = {HTML:'🌐',CSS:'🎨',JavaScript:'⚡',React:'⚛️',Backend:'🖥️'};
+          var icon = n.type === 'assignment' ? (courseIcons[n.course] || '📋') : n.type === 'announcement' ? '📢' : n.type === 'approval' ? '🎉' : '🔔';
+          var iconBg = n.type === 'assignment' ? 'rgba(255,101,132,0.1)' : n.type === 'approval' ? 'rgba(67,233,123,0.1)' : 'rgba(108,99,255,0.1)';
+            var senderAvatar = n.sentByAvatar
+              ? '<img src="'+n.sentByAvatar+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">'
+              : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:14px;">'+icon+'</div>';
+            var senderName = n.sentBy ? '<span style="font-weight:600;color:var(--primary);font-size:12px;">From: '+Utils.escapeHtml(n.sentBy)+'</span>' : '';
+
+            html +=
+            '<div class="notification-item '+unreadClass+'">' +
+              '<div class="notif-icon" style="background:'+iconBg+';overflow:hidden;">'+senderAvatar+'</div>' +
+              '<div class="notif-content">' +
+                '<div class="notif-title">'+Utils.escapeHtml(n.title||'Notification')+'</div>' +
+                senderName +
+                '<div class="notif-text">'+Utils.escapeHtml(n.message||'')+'</div>' +
+                '<div class="notif-time">'+Utils.timeAgo(n.createdAt)+'</div>' +
+                (n.type === 'assignment' ? '<a href="discussion.html" style="font-size:12px;color:var(--primary);font-weight:600;margin-top:4px;display:inline-block;">💬 Discuss this assignment →</a>' : '') +
+              '</div>' +
+            '</div>';
+          // Mark as read
+          if (n.status === 'unread') {
+            db.collection('notifications').doc(notifs[i].id).update({status:'read'}).catch(function(){});
+          }
+        }
+        document.getElementById('notification-list').innerHTML = html;
+      } catch(e) {}
+    }
+
+    function openNotifModal() {
+      document.getElementById('notif-modal').classList.add('active');
+    }
+    function closeNotifModal() {
+      document.getElementById('notif-modal').classList.remove('active');
+    }
+    // Close modal on backdrop click
+    document.getElementById('notif-modal').addEventListener('click', function(e) {
+      if (e.target === this) closeNotifModal();
+    });
+
+    function previewNewAvatar(e) {
+      var file = e.target.files[0]; if (!file) return;
+      if (file.size>5*1024*1024) { Utils.showToast('Max 5MB','error'); return; }
+      newAvatarFile = file;
+      var reader = new FileReader();
+      reader.onload = function(ev) { document.getElementById('new-avatar-preview').innerHTML = '<img src="'+ev.target.result+'" alt="avatar" style="width:100%;height:100%;object-fit:cover;">'; };
+      reader.readAsDataURL(file);
+    }
+
+    async function updateProfile(e) {
+      e.preventDefault();
+      var name = document.getElementById('update-name').value.trim();
+      if (!name) { Utils.showToast('Name required','error'); return; }
+      Utils.showLoading('Updating...');
+      try {
+        if (newAvatarFile) { var url = await Auth.processAvatar(auth.currentUser.uid, newAvatarFile); await Auth.updateProfile({avatar:url}); newAvatarFile = null; }
+        await auth.currentUser.updateProfile({displayName:name});
+        await Auth.updateProfile({displayName:name});
+        Utils.hideLoading();
+        Utils.showToast('Profile updated! ✨','success');
+        renderProfile();
+      } catch(e) { Utils.hideLoading(); Utils.showToast('Error: '+e.message,'error'); }
+    }
+  </script>
+<script>
+
+
+    async function loadProfessionalCert() {
+      try {
+        if (!auth.currentUser) return;
+        var snap = await db.collection('certification_awards').where('userId','==',auth.currentUser.uid).get();
+        var box = document.getElementById('pro-cert-card');
+        var list = document.getElementById('pro-cert-list');
+        if (!box || !list || snap.size === 0) return;
+        var html = '';
+        snap.forEach(function(d) {
+          var a = d.data() || {};
+          a.id = d.id;
+          html += '<div class="card" style="padding:14px;border-left:4px solid var(--primary);">' +
+            '<div class="flex-between" style="gap:10px;flex-wrap:wrap;align-items:center;">' +
+              '<div><strong>' + Utils.escapeHtml(a.title || 'Certified Web Developer') + '</strong>' +
+              '<div class="text-sm text-muted">' + Utils.escapeHtml(a.programme || '') + ' · Code ' + Utils.escapeHtml(a.certCode || '') +
+              ' · Grade ' + Utils.escapeHtml(a.grade || '') + ' (' + (a.score || 0) + '%)' + (a.revoked ? ' · REVOKED' : '') + '</div></div>' +
+              '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+                '<a class="btn btn-outline btn-sm btn-round" href="certificate.html?pro=' + encodeURIComponent(d.id) + '">View</a>' +
+                '<button type="button" class="btn btn-primary btn-sm btn-round pro-dl-pdf" data-idx="' + encodeURIComponent(d.id) + '">Download PDF</button>' +
+                '<a class="btn btn-ghost btn-sm btn-round" href="certificate.html?verify=' + encodeURIComponent(a.certCode || '') + '">Verify</a>' +
+              '</div>' +
+            '</div></div>';
+        });
+        list.innerHTML = html;
+        box.style.display = 'block';
+        var btns = list.querySelectorAll('.pro-dl-pdf');
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].addEventListener('click', function() {
+            var id = this.getAttribute('data-idx');
+            var target = this;
+            db.collection('certification_awards').doc(id).get().then(function(doc) {
+              if (!doc.exists) return;
+              var a = Object.assign({}, doc.data() || {}, { id: doc.id });
+              CertProgram.downloadPro(a, 'pdf', target);
+            });
+          });
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    async function loadLearningProgress() {
+      try {
+        if (!auth.currentUser) return;
+        var map = await Utils.loadAllProgress(auth.currentUser.uid);
+        var list = document.getElementById('learning-progress-list');
+        var certCard = document.getElementById('learning-certs-card');
+        var certList = document.getElementById('learning-certs-list');
+        var courses = Object.keys(map || {});
+        if (!list) return;
+        if (courses.length === 0) {
+          list.innerHTML = '<p class="text-muted text-sm">No course progress yet. Start a lesson to begin tracking.</p>';
+        } else {
+          var html = '';
+          courses.sort();
+          for (var i=0;i<courses.length;i++) {
+            var c = courses[i];
+            var p = map[c] || {};
+            var pct = Utils.progressPercent(p);
+            html += '<div style="padding:10px 0;border-bottom:1px solid var(--border);">' +
+              '<div class="flex-between" style="gap:8px;flex-wrap:wrap;"><strong>' + Utils.escapeHtml(c) + '</strong>' +
+              (p.completed ? '<span class="course-completed-badge">Completed</span>' : '<span class="text-sm text-muted">' + pct + '%</span>') +
+              '</div><div class="progress-track"><span style="width:' + pct + '%;"></span></div>' +
+              '<div class="progress-meta"><span>' + (p.completedCount||0) + '/' + (p.totalDays||12) + ' days fully done</span></div></div>';
+          }
+          list.innerHTML = html;
+        }
+        // certificates
+        var certSnap = await db.collection('learning_certificates').where('userId','==',auth.currentUser.uid).get();
+        
+        if (certSnap.size > 0) {
+          var ban = document.getElementById('certified-user-banner');
+          if (ban) {
+            ban.style.display = 'block';
+            var sum = document.getElementById('certified-user-summary');
+            if (sum) sum.textContent = certSnap.size + ' course certificate' + (certSnap.size > 1 ? 's' : '') + ' earned';
+          }
+          if (certCard && certList) {
+            certCard.style.display = 'block';
+            var chtml = '';
+            var certArr = [];
+            certSnap.forEach(function(d) {
+              var ct = d.data() || {};
+              ct.id = d.id;
+              certArr.push(ct);
+              chtml += '<span class="certified-course-badge">' + (Utils.icon ? Utils.icon(Utils.courseIconName(ct.course), 14) : '') + ' ' + Utils.escapeHtml(ct.course || '') + ' Certified</span>';
+            });
+            certList.innerHTML = chtml;
+            var dl = document.getElementById('learning-certs-downloads');
+            if (dl && window.CourseCert) CourseCert.renderProfileButtons(dl, certArr);
+          }
+        }
+      } catch(e) { console.error(e); }
+    }
+
+</script>
+  <script>
+    function hydrateIcons(root){
+      root = root || document;
+      if (!window.Utils || !Utils.icon) return;
+      var nodes = root.querySelectorAll('[data-icon]');
+      for (var i=0;i<nodes.length;i++){
+        var el=nodes[i];
+        var n=el.getAttribute('data-icon');
+        if(n) el.innerHTML = Utils.icon(n, 18);
+      }
+    }
+    document.addEventListener('DOMContentLoaded', function(){ setTimeout(function(){ hydrateIcons(document); if(window.loadLearningProgress) loadLearningProgress(); if(window.loadProfessionalCert) loadProfessionalCert(); }, 900); });
+  </script>
+  <script src="js/protect.js"></script>
+</body>
+</html>

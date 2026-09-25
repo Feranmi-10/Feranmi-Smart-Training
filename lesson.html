@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson - Feranmi Smart Learning</title>
+  <link rel="stylesheet" href="css/styles.css?v=20260925b">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>F</text></svg>">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="navbar-brand"><span id="brand-icon"></span> Feranmi Smart Learning</a>
+      <button class="mobile-toggle" onclick="document.getElementById('nav-links').classList.toggle('show')" aria-label="Menu"><span data-icon="menu"></span></button>
+      <div class="navbar-links" id="nav-links">
+        <a href="index.html"><span data-icon="home"></span> Home</a>
+        <a href="courses.html" class="active"><span data-icon="book"></span> Courses</a>
+<a href="certification.html"><span data-icon="award"></span> Certification</a>
+        <a href="assignments.html"><span data-icon="assignment"></span> Assignments</a>
+        <a href="discussion.html"><span data-icon="message"></span> Discussion</a>
+        <a href="leaderboard.html"><span data-icon="trophy"></span> Leaderboard</a>
+        <div class="nav-divider"></div>
+        <button onclick="Utils.toggleDarkMode(); if(window.hydrateIcons)hydrateIcons(document);" class="theme-toggle" id="theme-toggle" aria-label="Theme"><span data-icon="moon"></span></button>
+        <a href="login.html" class="btn btn-outline btn-sm btn-round"><span data-icon="login"></span> Login</a>
+        <a href="register.html" class="btn btn-primary btn-sm btn-round"><span data-icon="user"></span> Sign Up</a>
+        <a href="admin-login.html" class="btn btn-ghost btn-sm btn-round"><span data-icon="admin"></span> Admin</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="lesson-layout" id="lesson-layout">
+      <div class="lesson-sidebar" id="lesson-sidebar">
+        <div class="sidebar-title" id="sidebar-title">Loading course...</div>
+        <div id="day-list"></div>
+      </div>
+      <div class="lesson-content" id="lesson-content">
+        <div class="card text-center" style="padding:60px;">
+          <div class="spinner" style="margin:0 auto 16px;"></div>
+          <p class="text-muted">Loading lesson...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer"><div class="container"><p>Feranmi Smart Learning Platform &copy; 2025</p></div></footer>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-storage-compat.js"></script>
+  <!-- Certificate PNG helper (optional) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <!-- App scripts (order matters) -->
+  <script src="js/firebase-config.js"></script>
+  <script src="js/utils.js?v=20260925b"></script>
+  <script src="js/auth.js?v=20260925b"></script>
+  <script src="js/lessons-data.js?v=20260925b"></script>
+  <script src="js/code-editor.js?v=20260925b"></script>
+  <script src="js/lesson-enhance.js?v=20260925b"></script>
+  <script src="js/certificates.js?v=20260925b"></script>
+  <script src="js/certification-config.js?v=20260925b"></script>
+  <script src="js/certification.js?v=20260925b"></script>
+  <script src="js/lesson-app.js?v=20260925b"></script>
+  <script src="js/protect.js?v=20260925b"></script>
+</body>
+</html>

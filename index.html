@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Feranmi Smart Learning — Master HTML, CSS, JavaScript, React, Backend & Python">
+  <title>Feranmi Smart Learning Platform</title>
+  <link rel="stylesheet" href="css/styles.css?v=20260925b">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>F</text></svg>">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="navbar-brand"><span class="brand-icon-svg" id="brand-icon"></span> Feranmi Smart Learning</a>
+      <button class="mobile-toggle" onclick="document.getElementById('nav-links').classList.toggle('show')" aria-label="Menu"><span data-icon="menu"></span></button>
+      <div class="navbar-links" id="nav-links">
+        <a href="index.html" class="active"><span data-icon="home"></span> Home</a>
+        <a href="courses.html"><span data-icon="book"></span> Courses</a>
+        <a href="certification.html"><span data-icon="award"></span> Certification</a>
+        <a href="assignments.html"><span data-icon="assignment"></span> Assignments</a>
+        <a href="discussion.html"><span data-icon="message"></span> Discussion</a>
+        <a href="leaderboard.html"><span data-icon="trophy"></span> Leaderboard</a>
+        <div class="nav-divider"></div>
+        <button onclick="Utils.toggleDarkMode(); if(window.hydrateIcons)hydrateIcons(document);" class="theme-toggle" id="theme-toggle" aria-label="Theme"><span data-icon="moon"></span></button>
+        <a href="login.html" class="btn btn-outline btn-sm btn-round"><span data-icon="login"></span> Login</a>
+        <a href="register.html" class="btn btn-primary btn-sm btn-round"><span data-icon="user"></span> Sign Up</a>
+        <a href="admin-login.html" class="btn btn-ghost btn-sm btn-round"><span data-icon="admin"></span> Admin</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-text fade-in">
+          <div class="hero-badge"><span data-icon="rocket"></span> Start Your Tech Journey Today</div>
+          <h1>Learn Development the <span class="gradient-text">Smart Way</span></h1>
+          <p>Structured daily lessons, interactive quizzes, mini projects, live code lab, progress tracking, and course certificates — built for serious learners.</p>
+          <div class="hero-buttons">
+            <a href="courses.html" class="btn btn-glass btn-xl btn-round" style="border:2px solid var(--primary);color:var(--primary);"><span data-icon="book"></span> View Courses</a>
+
+            <a href="register.html" class="btn btn-primary btn-xl btn-round"><span data-icon="spark"></span> Get Started Free</a>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-3d-scene">
+            <div class="hero-center-glow"></div>
+            <div class="floating-card card-html"><div class="card-icon" data-icon="html"></div><div class="card-label">HTML</div><div class="card-sub">12 Lessons</div></div>
+<div class="floating-card card-css"><div class="card-icon" data-icon="css"></div><div class="card-label">CSS</div><div class="card-sub">12 Lessons</div></div>
+<div class="floating-card card-js"><div class="card-icon" data-icon="zap"></div><div class="card-label">JavaScript</div><div class="card-sub">12 Lessons</div></div>
+<div class="floating-card card-react"><div class="card-icon" data-icon="react"></div><div class="card-label">React</div><div class="card-sub">12 Lessons</div></div>
+<div class="floating-card" style="background:linear-gradient(135deg,#A855F7,#7C3AED);color:white;bottom:40%;left:35%;width:160px;animation-delay:1.5s;"><div class="card-icon" data-icon="backend"></div><div class="card-label">Backend</div><div class="card-sub">12 Lessons</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container">
+    <div class="stats-bar stagger-children" id="stats-bar">
+      <div class="stat-item"><div class="stat-number">6</div><div class="stat-label">Courses</div></div>
+      <div class="stat-item"><div class="stat-number">72</div><div class="stat-label">Lessons</div></div>
+      <div class="stat-item"><div class="stat-number">720</div><div class="stat-label">Quiz Questions</div></div>
+      <div class="stat-item"><div class="stat-number" id="stat-students">--</div><div class="stat-label">Students</div></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-badge"><span data-icon="spark"></span> Features</div>
+        <h2>Everything You Need to <span class="gradient-text">Level Up</span></h2>
+        <p>A complete learning ecosystem designed for focused skill building</p>
+      </div>
+      <div class="features-grid stagger-children">
+        <div class="card card-hover feature-card"><div class="feature-icon" data-icon="book" style="background:rgba(108,99,255,0.12);"></div><h3>Structured Daily Lessons</h3><p>Day-by-day scheme of work with deep explanations, examples, and goals for every topic.</p></div>
+        <div class="card card-hover feature-card"><div class="feature-icon" data-icon="brain" style="background:rgba(67,233,123,0.12);"></div><h3>Interactive Quizzes</h3><p>10-question timed quizzes after each lesson. Graded, saved, and tracked on your profile.</p></div>
+        <div class="card card-hover feature-card"><div class="feature-icon" data-icon="code" style="background:rgba(255,101,132,0.12);"></div><h3>In-built Code Lab</h3><p>Practice like W3Schools — edit, run, and preview code directly inside each lesson.</p></div>
+        <div class="card card-hover feature-card"><div class="feature-icon" data-icon="volume" style="background:rgba(0,210,255,0.12);"></div><h3>Audio Lessons</h3><p>Listen with text-to-speech. Play, pause, and resume while you follow along.</p></div>
+        <div class="card card-hover feature-card"><div class="feature-icon" data-icon="chart" style="background:rgba(255,154,68,0.12);"></div><h3>Progress Tracking</h3><p>Completed days and quizzes are marked automatically. See exactly where you stopped.</p></div>
+        <div class="card card-hover feature-card"><div class="feature-icon" data-icon="assignment" style="background:rgba(168,85,247,0.12);"></div><h3>Assignments + Grading</h3><p>Receive instructor assignments, submit solutions, and get graded feedback.</p></div>
+        <div class="card card-hover feature-card"><div class="feature-icon" data-icon="certificate" style="background:rgba(236,72,153,0.12);"></div><h3>Course Certificates</h3><p>Finish all lessons & quizzes in a course to unlock a certified course badge on your profile.</p></div>
+        <div class="card card-hover feature-card"><div class="feature-icon" data-icon="moon" style="background:rgba(49,130,206,0.12);"></div><h3>Modern Dark Mode</h3><p>Clean light/dark UI with balanced grids and readable lesson layout on every device.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="background:var(--card-2);">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-badge"><span data-icon="layers"></span> Courses</div>
+        <h2>What You'll <span class="gradient-text">Learn</span></h2>
+        <p>8 practical courses for modern web development, WordPress, and Git</p>
+      </div>
+            <div class="courses-grid landing-courses-grid stagger-children">
+        <div class="card card-hover course-card" data-color="orange">
+          <div class="course-icon" data-icon="html"></div>
+          <h3>HTML</h3>
+          <p class="course-desc">Master structure, semantic tags, forms, media &amp; HTML5 APIs</p>
+          <div class="course-meta"><span><span data-icon="book"></span> 12 Lessons</span><span><span data-icon="brain"></span> Quizzes</span></div>
+        </div>
+        <div class="card card-hover course-card" data-color="blue">
+          <div class="course-icon" data-icon="css"></div>
+          <h3>CSS</h3>
+          <p class="course-desc">Flexbox, Grid, animations, responsive design &amp; modern techniques</p>
+          <div class="course-meta"><span><span data-icon="book"></span> 12 Lessons</span><span><span data-icon="brain"></span> Quizzes</span></div>
+        </div>
+        <div class="card card-hover course-card" data-color="yellow">
+          <div class="course-icon" data-icon="zap"></div>
+          <h3>JavaScript</h3>
+          <p class="course-desc">DOM, events, async/await, APIs, ES6+ &amp; real projects</p>
+          <div class="course-meta"><span><span data-icon="book"></span> 12 Lessons</span><span><span data-icon="brain"></span> Quizzes</span></div>
+        </div>
+        <div class="card card-hover course-card" data-color="cyan">
+          <div class="course-icon" data-icon="react"></div>
+          <h3>React</h3>
+          <p class="course-desc">Components, hooks, state, routing, context &amp; deployment</p>
+          <div class="course-meta"><span><span data-icon="book"></span> 12 Lessons</span><span><span data-icon="brain"></span> Quizzes</span></div>
+        </div>
+        <div class="card card-hover course-card" data-color="purple">
+          <div class="course-icon" data-icon="backend"></div>
+          <h3>Backend</h3>
+          <p class="course-desc">Node.js, Express, MongoDB, REST APIs &amp; security basics</p>
+          <div class="course-meta"><span><span data-icon="book"></span> 12 Lessons</span><span><span data-icon="brain"></span> Quizzes</span></div>
+        </div>
+        <div class="card card-hover course-card" data-color="green">
+          <div class="course-icon" data-icon="python"></div>
+          <h3>Python</h3>
+          <p class="course-desc">Syntax, OOP, files, modules &amp; practical Python apps</p>
+          <div class="course-meta"><span><span data-icon="book"></span> 12 Lessons</span><span><span data-icon="brain"></span> Quizzes</span></div>
+        </div>
+        <div class="card card-hover course-card" data-color="blue">
+          <div class="course-icon" data-icon="layers"></div>
+          <h3>WordPress &amp; Free Hosting</h3>
+          <p class="course-desc">WordPress from scratch + templates, free domain/hosting with ProFreeHost</p>
+          <div class="course-meta"><span><span data-icon="book"></span> 6 Days</span><span><span data-icon="brain"></span> Quizzes</span></div>
+        </div>
+        <div class="card card-hover course-card" data-color="green">
+          <div class="course-icon" data-icon="terminal"></div>
+          <h3>Git &amp; GitHub</h3>
+          <p class="course-desc">One-day crash class: commits, push/pull, branches, and GitHub workflow</p>
+          <div class="course-meta"><span><span data-icon="book"></span> 1 Day</span><span><span data-icon="brain"></span> Quiz</span></div>
+        </div>
+      </div>
+      <div class="text-center mt-4">
+        <a href="register.html" class="btn btn-primary btn-xl btn-round"><span data-icon="rocket"></span> Start Learning Now</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-badge"><span data-icon="target"></span> How It Works</div>
+        <h2>Your Learning <span class="gradient-text">Journey</span></h2>
+        <p>A simple path from signup to certified course completion</p>
+      </div>
+      <div class="howto-grid">
+        <div class="card howto-step"><div class="howto-num">1</div><h3 style="font-size:16px;">Create Account</h3><p class="text-sm text-muted">Sign up and get approved by admin</p></div>
+        <div class="card howto-step"><div class="howto-num">2</div><h3 style="font-size:16px;">Pick a Course</h3><p class="text-sm text-muted">Choose any available track and start Day 1</p></div>
+        <div class="card howto-step"><div class="howto-num">3</div><h3 style="font-size:16px;">Learn + Practice</h3><p class="text-sm text-muted">Read, listen, use Code Lab, build mini projects</p></div>
+        <div class="card howto-step"><div class="howto-num">4</div><h3 style="font-size:16px;">Pass the Quiz</h3><p class="text-sm text-muted">Each day quiz is tracked on your progress bar</p></div>
+        <div class="card howto-step"><div class="howto-num">5</div><h3 style="font-size:16px;">Get Certified</h3><p class="text-sm text-muted">Complete all days to unlock course badge</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="background:var(--card-2);">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-badge"><span data-icon="shield"></span> Why This Platform</div>
+        <h2>Built for <span class="gradient-text">Real Results</span></h2>
+        <p>Not random tutorials — a full classroom-style system</p>
+      </div>
+      <div class="why-grid">
+        <div class="card" style="padding:22px;"><h3 style="display:flex;gap:8px;align-items:center;font-size:16px;"><span data-icon="checkCircle"></span> Day completion tracking</h3><p class="text-sm text-muted">Lesson done and quiz done are marked separately so your progress is honest and clear.</p></div>
+        <div class="card" style="padding:22px;"><h3 style="display:flex;gap:8px;align-items:center;font-size:16px;"><span data-icon="code"></span> Practice in-browser</h3><p class="text-sm text-muted">Run HTML/CSS/JS in the lesson Code Lab and submit assignment solutions without leaving the platform.</p></div>
+        <div class="card" style="padding:22px;"><h3 style="display:flex;gap:8px;align-items:center;font-size:16px;"><span data-icon="users"></span> Instructor control</h3><p class="text-sm text-muted">Admin can approve students, lock courses, send assignments, grade work, and manage notifications.</p></div>
+        <div class="card" style="padding:22px;"><h3 style="display:flex;gap:8px;align-items:center;font-size:16px;"><span data-icon="award"></span> Proof of completion</h3><p class="text-sm text-muted">Finished courses show a completed badge on the courses page and a certified badge on your profile.</p></div>
+      </div>
+      <div class="landing-cta mt-4">
+        <h2 style="margin-bottom:8px;">Ready to build job-ready skills?</h2>
+        <p class="text-muted" style="margin-bottom:18px;">Join the platform, follow the daily plan, and track every milestone until you earn your course badge.</p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+          <a href="register.html" class="btn btn-primary btn-lg btn-round"><span data-icon="rocket"></span> Create Free Account</a>
+          <a href="login.html" class="btn btn-outline btn-lg btn-round"><span data-icon="login"></span> I already have an account</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer"><div class="container"><p>Feranmi Smart Learning Platform &copy; 2025</p></div></footer>
+
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/utils.js?v=20260925b"></script>
+  <script src="js/auth.js?v=20260925b"></script>
+  <script>
+    function hydrateIcons(root) {
+      root = root || document;
+      var nodes = root.querySelectorAll('[data-icon]');
+      for (var i = 0; i < nodes.length; i++) {
+        var el = nodes[i];
+        var name = el.getAttribute('data-icon');
+        if (!name || !window.Utils || !Utils.icon) continue;
+        var big = el.classList.contains('feature-icon') || el.classList.contains('course-icon') || el.classList.contains('card-icon');
+        el.innerHTML = Utils.icon(name, big ? 28 : 18);
+      }
+      var brand = document.getElementById('brand-icon');
+      if (brand && Utils.icon) brand.innerHTML = Utils.icon('book', 22);
+      var theme = document.getElementById('theme-toggle');
+      if (theme && Utils.icon) {
+        var dark = document.body.classList.contains('dark-mode');
+        theme.innerHTML = Utils.icon(dark ? 'sun' : 'moon', 18);
+      }
+    }
+    document.addEventListener('DOMContentLoaded', async function() {
+      hydrateIcons(document);
+      try {
+        var snap = await db.collection('users').get();
+        var el = document.getElementById('stat-students');
+        if (el) el.textContent = snap.size || '0';
+      } catch (e) {
+        var el2 = document.getElementById('stat-students');
+        if (el2) el2.textContent = '—';
+      }
+    });
+  </script>
+  <script src="js/protect.js?v=20260925b"></script>
+</body>
+</html>

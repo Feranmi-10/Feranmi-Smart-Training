@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discussion - Feranmi Smart Learning</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+  <style>
+    .chat-box{max-height:500px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:16px;background:var(--bg);border-radius:var(--radius-sm);border:1px solid var(--border);margin-bottom:16px;}
+    .chat-msg{display:flex;gap:10px;align-items:flex-start;animation:fadeIn 0.3s ease;}
+    .chat-msg .msg-avatar{width:36px;height:36px;border-radius:50%;overflow:hidden;flex-shrink:0;border:2px solid var(--border);}
+    .chat-msg .msg-avatar img{width:100%;height:100%;object-fit:cover;}
+    .chat-msg .msg-avatar-placeholder{width:100%;height:100%;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:12px;}
+    .chat-msg .msg-body{flex:1;min-width:0;}
+    .chat-msg .msg-header{display:flex;align-items:center;gap:8px;margin-bottom:2px;}
+    .chat-msg .msg-name{font-weight:600;font-size:13px;}
+    .chat-msg .msg-time{font-size:11px;color:var(--text-muted);}
+    .chat-msg .msg-text{font-size:14px;line-height:1.6;word-break:break-word;}
+    .chat-input-area{display:flex;gap:8px;}
+    .chat-input-area input{flex:1;}
+    .chat-input-area button{flex-shrink:0;}
+    .category-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;}
+    .category-tab{padding:8px 16px;border-radius:var(--radius-full);font-size:13px;font-weight:600;cursor:pointer;border:2px solid var(--border);background:var(--card);color:var(--text);transition:var(--transition);}
+    .category-tab:hover{border-color:var(--primary);}
+    .category-tab.active{background:var(--primary);color:white;border-color:var(--primary);}
+    .empty-chat{text-align:center;padding:40px;color:var(--text-muted);}
+    .empty-chat .empty-icon{font-size:48px;margin-bottom:12px;}
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="navbar-brand"><div class="brand-icon">🎓</div> Feranmi Smart Learning</a>
+      <button class="mobile-toggle" onclick="document.getElementById('nav-links').classList.toggle('show')">☰</button>
+      <div class="navbar-links" id="nav-links">
+        <a href="index.html"><span data-icon="home"></span> Home</a>
+        <a href="courses.html"><span data-icon="book"></span> Courses</a>
+        <a href="certification.html"><span data-icon="award"></span> Certification</a>
+        <a href="assignments.html" class="nav-link-with-badge"><span data-icon="assignment"></span> Assignments<span id="assign-badge" class="nav-count-badge" style="display:none;">0</span></a>
+        <a href="discussion.html" class="active"><span data-icon="message"></span> Discussion<span id="discuss-badge" class="nav-count-badge" style="display:none;">0</span></a>
+        <a href="leaderboard.html"><span data-icon="trophy"></span> Leaderboard</a>
+        <div class="nav-divider"></div>
+        <button onclick="Utils.toggleDarkMode(); if(window.hydrateIcons)hydrateIcons(document);" class="theme-toggle" id="theme-toggle" aria-label="Theme"><span data-icon="moon"></span></button>
+        <a href="login.html" class="btn btn-outline btn-sm btn-round"><span data-icon="login"></span> Login</a>
+        <a href="register.html" class="btn btn-primary btn-sm btn-round"><span data-icon="user"></span> Sign Up</a>
+        <a href="admin-login.html" class="btn btn-ghost btn-sm btn-round"><span data-icon="admin"></span> Admin</a>
+      </div>
+    </div>
+  </nav>
+
+  <section style="padding:32px 0;min-height:calc(100vh - 80px);">
+    <div class="container" style="max-width:800px;">
+      <div class="text-center" style="margin-bottom:24px;">
+        <h1 style="font-size:28px;font-weight:800;">💬 Discussion Board</h1>
+        <p style="color:var(--text-muted);font-size:14px;">Ask questions, share tips, and help each other learn</p>
+      </div>
+
+      <!-- Category Tabs -->
+      <div class="category-tabs" id="category-tabs">
+        <div class="category-tab active" onclick="switchCategory('All')" data-cat="All">📋 All</div>
+        <div class="category-tab" onclick="switchCategory('General')" data-cat="General">💬 General</div>
+        <div class="category-tab" onclick="switchCategory('HTML')" data-cat="HTML">🌐 HTML</div>
+        <div class="category-tab" onclick="switchCategory('CSS')" data-cat="CSS">🎨 CSS</div>
+        <div class="category-tab" onclick="switchCategory('JavaScript')" data-cat="JavaScript">⚡ JavaScript</div>
+        <div class="category-tab" onclick="switchCategory('React')" data-cat="React">⚛️ React</div>
+        <div class="category-tab" onclick="switchCategory('Backend')" data-cat="Backend">🖥️ Backend</div>
+        <div class="category-tab" onclick="switchCategory('Python')" data-cat="Python">🐍 Python</div>
+      </div>
+
+      <!-- Current Category Title -->
+      <div class="card" style="margin-bottom:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <h3 id="chat-title" style="font-size:18px;">📋 All Discussions</h3>
+          <span class="badge badge-primary" id="msg-count">0 messages</span>
+        </div>
+      </div>
+
+      <!-- Chat Messages -->
+      <div class="chat-box" id="chat-box">
+        <div class="empty-chat">
+          <div class="empty-icon">💬</div>
+          <p>No messages yet. Start the conversation!</p>
+        </div>
+      </div>
+
+      <!-- Input Area -->
+      <div id="input-area" style="display:none;">
+        <div class="chat-input-area">
+          <input type="text" class="form-control" id="msg-input" placeholder="Type your message..." maxlength="500" onkeypress="if(event.key==='Enter')sendMessage()">
+          <button class="btn btn-primary" onclick="sendMessage()">Send 📤</button>
+        </div>
+        <p style="font-size:11px;color:var(--text-muted);margin-top:6px;">Max 500 characters. Be respectful and helpful! 🤝</p>
+      </div>
+
+      <!-- Login prompt -->
+      <div id="login-prompt" style="text-align:center;padding:20px;">
+        <p style="color:var(--text-muted);">Please <a href="login.html" style="color:var(--primary);font-weight:600;">login</a> to join the discussion.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer"><div class="container"><p>🎓 Feranmi Smart Learning Platform &copy; 2025</p></div></footer>
+
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-storage-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+
+  <script>
+    var currentCategory = 'All';
+    var unsubscribe = null;
+
+    document.addEventListener('DOMContentLoaded', async function() {
+      var user = await Utils.waitForAuth();
+      if (user) {
+        document.getElementById('input-area').style.display = 'block';
+        document.getElementById('login-prompt').style.display = 'none';
+      }
+      
+      try { if (window.Auth && Auth.markDiscussionsSeen) Auth.markDiscussionsSeen(); } catch(e) {}
+      loadMessages();
+    });
+
+    function switchCategory(cat) {
+      currentCategory = cat;
+      // Update active tab
+      var tabs = document.querySelectorAll('.category-tab');
+      for (var i = 0; i < tabs.length; i++) {
+        tabs[i].classList.toggle('active', tabs[i].dataset.cat === cat);
+      }
+      var icons = {All:'📋',General:'💬',HTML:'🌐',CSS:'🎨',JavaScript:'⚡',React:'⚛️',Backend:'🖥️',Python:'🐍'};
+      document.getElementById('chat-title').textContent = (icons[cat]||'💬') + ' ' + (cat === 'All' ? 'All Discussions' : cat + ' Discussion');
+      loadMessages();
+    }
+
+    async function loadMessages() {
+      var chatBox = document.getElementById('chat-box');
+      chatBox.innerHTML = '<div style="text-align:center;padding:20px;"><div class="spinner" style="margin:0 auto;"></div></div>';
+
+      try {
+        var snap;
+        if (currentCategory === 'All') {
+          snap = await db.collection('discussions').get();
+        } else {
+          snap = await db.collection('discussions').where('category','==',currentCategory).get();
+        }
+        var msgs = [];
+        snap.forEach(function(d) { msgs.push(d.data()); });
+        msgs.sort(function(a,b) { return (a.createdAt?a.createdAt.seconds:0)-(b.createdAt?b.createdAt.seconds:0); });
+
+        document.getElementById('msg-count').textContent = msgs.length + ' message' + (msgs.length !== 1 ? 's' : '');
+
+        if (msgs.length === 0) {
+          chatBox.innerHTML = '<div class="empty-chat"><div class="empty-icon">💬</div><p>No messages yet. Start the conversation!</p></div>';
+          return;
+        }
+
+        var html = '';
+        for (var i = 0; i < msgs.length; i++) {
+          var m = msgs[i];
+          var avatar = m.userAvatar
+            ? '<img src="'+m.userAvatar+'" alt="">'
+            : '<div class="msg-avatar-placeholder">'+(m.userName ? m.userName.charAt(0).toUpperCase() : 'U')+'</div>';
+          var time = '';
+          try { time = m.createdAt ? Utils.timeAgo(m.createdAt) : ''; } catch(te) { time = ''; }
+          var isAdmin = m.userRole === 'admin';
+
+          html +=
+            '<div class="chat-msg">' +
+              '<div class="msg-avatar">'+avatar+'</div>' +
+              '<div class="msg-body">' +
+                '<div class="msg-header">' +
+                  '<span class="msg-name" style="'+(isAdmin?'color:var(--primary);':'')+'">'+Utils.escapeHtml(m.userName||'User')+'</span>' +
+                  (isAdmin ? '<span class="badge badge-primary" style="font-size:9px;padding:1px 6px;">Admin</span>' : '') +
+                  '<span class="msg-time">'+time+'</span>' +
+                '</div>' +
+                '<div class="msg-text">'+Utils.escapeHtml(m.message||'')+'</div>' +
+              '</div>' +
+            '</div>';
+        }
+        chatBox.innerHTML = html;
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+      } catch(e) {
+        console.error('Discussion error:', e);
+        chatBox.innerHTML = '<div class="empty-chat"><div class="empty-icon">⚠️</div><p style="color:var(--danger);">Error: ' + (e.message||e) + '</p><p style="font-size:12px;color:var(--text-muted);margin-top:8px;">Check browser console (F12) for details</p></div>';
+      }
+    }
+
+    async function sendMessage() {
+      var user = auth.currentUser;
+      if (!user) { Utils.showToast('Please login first', 'warning'); return; }
+
+      var input = document.getElementById('msg-input');
+      var message = input.value.trim();
+      if (!message) return;
+      if (message.length > 500) { Utils.showToast('Max 500 characters', 'warning'); return; }
+
+      input.value = '';
+      input.disabled = true;
+
+      try {
+        var profile = Auth.userProfile || {};
+        await db.collection('discussions').add({
+          category: currentCategory,
+          userId: user.uid,
+          userName: profile.displayName || user.displayName || 'User',
+          userAvatar: profile.avatar || '',
+          userRole: profile.role || 'student',
+          message: message,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        input.disabled = false;
+        loadMessages();
+      } catch(e) {
+        input.disabled = false;
+        Utils.showToast('Error sending message', 'error');
+      }
+    }
+  </script>
+  <script src="js/protect.js"></script>
+</body>
+</html>

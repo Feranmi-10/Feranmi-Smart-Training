@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Certificate - Feranmi Smart Learning</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>F</text></svg>">
+  <style>
+    body { background: #f3f4f6; }
+    .cert-page { padding: 28px 16px 60px; }
+    .cert-actions { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin: 18px 0 24px; }
+    #cert-preview { display:flex; justify-content:center; overflow:auto; }
+    @media print {
+      .navbar, .footer, .cert-actions, .no-print { display:none !important; }
+      body { background:#fff; }
+      #cert-preview { overflow:visible; }
+    }
+  </style>
+</head>
+<body data-brand="Feranmi Smart Learning">
+  <nav class="navbar no-print">
+    <div class="container">
+      <a href="index.html" class="navbar-brand"><span id="brand-icon"></span> Feranmi Smart Learning</a>
+      <div class="navbar-links" id="nav-links">
+        <a href="index.html"><span data-icon="home"></span> Home</a>
+        <a href="courses.html"><span data-icon="book"></span> Courses</a>
+        <a href="certification.html"><span data-icon="award"></span> Certification</a>
+        <a href="assignments.html"><span data-icon="assignment"></span> Assignments</a>
+        <a href="discussion.html"><span data-icon="message"></span> Discussion</a>
+        <a href="leaderboard.html"><span data-icon="trophy"></span> Leaderboard</a>
+        <div class="nav-divider"></div>
+        <button onclick="Utils.toggleDarkMode(); if(window.hydrateIcons)hydrateIcons(document);" class="theme-toggle" id="theme-toggle" aria-label="Theme"><span data-icon="moon"></span></button>
+        <a href="login.html" class="btn btn-outline btn-sm btn-round"><span data-icon="login"></span> Login</a>
+        <a href="register.html" class="btn btn-primary btn-sm btn-round"><span data-icon="user"></span> Sign Up</a>
+        <a href="admin-login.html" class="btn btn-ghost btn-sm btn-round"><span data-icon="admin"></span> Admin</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container cert-page">
+    <div class="text-center no-print">
+      <h1 style="margin-bottom:6px;" id="cert-page-title">Certificate</h1>
+      <p class="text-muted" id="cert-page-sub">Certified learners can view and download their certificate as PDF</p>
+    </div>
+    <div class="cert-actions no-print" id="cert-actions" style="display:none;">
+      <button class="btn btn-primary btn-round" id="btn-pdf">Download PDF</button>
+      <button class="btn btn-outline btn-round" id="btn-png">Download PNG</button>
+      <button class="btn btn-outline btn-round" onclick="window.print()">Print / Save as PDF</button>
+      <a class="btn btn-ghost btn-round" href="profile.html">Back to Profile</a>
+    </div>
+    <div id="cert-preview">
+      <div class="card text-center" style="padding:40px;"><div class="spinner" style="margin:0 auto 12px;"></div><p class="text-muted">Loading certificate...</p></div>
+    </div>
+  </div>
+
+  <footer class="footer no-print"><div class="container"><p>Feranmi Smart Learning Platform &copy; 2025</div></footer>
+
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/certification-config.js?v=20260925b"></script>
+  <script src="js/certification.js?v=20260925b"></script>
+  <script src="js/certificates.js"></script>
+  <script>
+    var currentCert = null;
+    var currentPro = null;
+    var verifyMode = false;
+
+    function certSpinner(msg) {
+      return '<div class="card text-center" style="padding:40px;"><div class="spinner" style="margin:0 auto 12px;"></div><p class="text-muted">' + (msg || 'Loading certificate...') + '</p></div>';
+    }
+    function certNotFound(title, msg) {
+      return '<div class="card text-center" style="padding:40px;"><h3>' + title + '</h3><p class="text-muted">' + (msg || '') + '</p>' +
+        '<div style="max-width:460px;margin:14px auto 0;">' + verifyBoxHtml() + '</div>' +
+        '<a class="btn btn-primary btn-round" href="profile.html" style="margin-top:12px;">Go to Profile</a></div>';
+    }
+    function verifyBoxHtml() {
+      return '<div class="cert-verify-box" style="display:flex;gap:8px;flex-wrap:wrap;">' +
+        '<input class="form-control" id="cert-verify-input" placeholder="Certificate code e.g. FS-2026-AB12CD" autocomplete="off" style="flex:1 1 220px;">' +
+        '<button type="button" class="btn btn-outline btn-round" id="cert-verify-go">Verify a certificate</button></div>' +
+        '<div id="cert-verify-out" class="text-sm text-muted" style="margin-top:8px;"></div>';
+    }
+    function bindVerifyBox() {
+      var b = document.getElementById('cert-verify-go');
+      var i = document.getElementById('cert-verify-input');
+      var out = document.getElementById('cert-verify-out');
+      if (!b || !i) return;
+      b.onclick = async function() {
+        var code = (i.value || '').trim();
+        if (!code) { out.innerHTML = 'Enter a certificate code.'; return; }
+        out.innerHTML = 'Checking ' + Utils.escapeHtml(code.toUpperCase()) + '...';
+        var reg = await CertProgram.verify(code);
+        if (!reg) { out.innerHTML = '<span style="color:#dc2626;">No certificate found for that code.</span>'; return; }
+        out.innerHTML = '<a href="certificate.html?verify=' + encodeURIComponent(reg.certCode) + '">' +
+          Utils.escapeHtml(reg.userName || '') + ' — ' + Utils.escapeHtml(reg.title || '') + (reg.revoked ? ' (revoked)' : ' ✓ valid') + '</a>';
+      };
+    }
+    function showProActions(award) {
+      var act = document.getElementById('cert-actions');
+      act.innerHTML =
+        '<button class="btn btn-primary btn-round" id="btn-pdf">Download PDF</button>' +
+        '<button class="btn btn-outline btn-round" id="btn-png">Download PNG</button>' +
+        '<button class="btn btn-outline btn-round" onclick="window.print()">Print / Save as PDF</button>' +
+        (verifyMode ? '' : '<a class="btn btn-ghost btn-round" href="' + Utils.escapeHtml(CertProgram.verifyUrl(award.certCode || '')) + '">Public verify link</a>') +
+        (verifyMode ? '<a class="btn btn-ghost btn-round" href="certification.html">Certification page</a>' : '<a class="btn btn-ghost btn-round" href="certification.html">Back to Certification</a>');
+      act.style.display = 'flex';
+      document.getElementById('btn-pdf').onclick = function() { CertProgram.downloadPro(award, 'pdf', act); };
+      document.getElementById('btn-png').onclick = function() { CertProgram.downloadPro(award, 'png', act); };
+    }
+
+    document.addEventListener('DOMContentLoaded', async function() {
+      if (window.hydrateIcons) hydrateIcons(document);
+      else if (window.Utils && Utils.icon) {
+        var b = document.getElementById('brand-icon');
+        if (b) b.innerHTML = Utils.icon('certificate', 22);
+      }
+      var params = new URLSearchParams(window.location.search);
+      var id = params.get('id');
+      var pro = params.get('pro');
+      var code = params.get('verify');
+      var box = document.getElementById('cert-preview');
+      var titleEl = document.getElementById('cert-page-title');
+      var subEl = document.getElementById('cert-page-sub');
+
+      // ---------- 1) public verification of a professional certificate ----------
+      if (code) {
+        verifyMode = true;
+        if (titleEl) titleEl.textContent = 'Certificate verification';
+        if (subEl) subEl.textContent = 'Public result for code ' + String(code).toUpperCase();
+        box.innerHTML = certSpinner('Verifying ' + String(code).toUpperCase() + '...');
+        var reg = await CertProgram.verify(code);
+        if (!reg) {
+          box.innerHTML = certNotFound('No certificate found', 'No certificate matches the code <b>' + Utils.escapeHtml(String(code).toUpperCase()) + '</b>. Check the spelling or contact the instructor.');
+          bindVerifyBox();
+          return;
+        }
+        currentPro = {
+          title: reg.title, userName: reg.userName, track: reg.track, trackName: reg.trackName,
+          certCode: reg.certCode, grade: reg.grade, score: reg.score, courseAvg: reg.courseAvg,
+          projectTitle: reg.projectTitle, projectUrl: reg.projectUrl, courses: reg.courses,
+          issuedAt: reg.issuedAt, revoked: reg.revoked
+        };
+        box.innerHTML = (reg.revoked
+            ? '<div class="note-box" style="border-left:4px solid #ef4444;max-width:900px;margin:0 auto 14px;"><b>This certificate has been revoked.</b> It is no longer valid.</div>'
+            : '<div class="note-box" style="border-left:4px solid #22c55e;max-width:900px;margin:0 auto 14px;"><b>Valid certificate.</b> Issued by ' + Utils.escapeHtml(reg.programme || 'Web Design & Development Certification') + '.</div>')
+          + CertProgram.buildProCardHtml(currentPro, document.body.getAttribute('data-brand'));
+        showProActions(currentPro);
+        return;
+      }
+
+      // ---------- 2) a professional certificate owned by the signed-in user ----------
+      if (pro) {
+        if (titleEl) titleEl.textContent = 'Professional Certificate';
+        if (subEl) subEl.textContent = 'Web Design & Development Certification';
+        box.innerHTML = certSpinner('Loading your professional certificate...');
+        try {
+          var pdoc = await db.collection('certification_awards').doc(pro).get();
+          if (!pdoc.exists) {
+            box.innerHTML = certNotFound('Certificate not found', 'This professional certificate does not exist yet.');
+            bindVerifyBox();
+            return;
+          }
+          currentPro = Object.assign({}, pdoc.data() || {}, { id: pdoc.id });
+          box.innerHTML = CertProgram.buildProCardHtml(currentPro, document.body.getAttribute('data-brand'));
+          showProActions(currentPro);
+        } catch (e) {
+          box.innerHTML = '<div class="card text-center" style="padding:40px;color:var(--danger);">Error: ' + Utils.escapeHtml(e.message) + '</div>';
+        }
+        return;
+      }
+
+      // ---------- 3) course certificate (?id=) — original behaviour ----------
+      if (!id) {
+        box.innerHTML = certNotFound('No certificate selected', 'Pick a certificate from your profile, or verify a professional certificate code below.') +
+          '<div class="card" style="max-width:600px;margin:16px auto 0;padding:20px;text-align:left;">' +
+          '<div class="section-title" style="margin-bottom:8px;"><div class="section-icon" data-icon="shield"></div> Verify a certificate</div>' +
+          verifyBoxHtml() + '</div>';
+        if (window.hydrateIcons) hydrateIcons(document);
+        bindVerifyBox();
+        return;
+      }
+      box.innerHTML = certSpinner('Loading certificate...');
+      try {
+        var doc = await db.collection('learning_certificates').doc(id).get();
+        if (!doc.exists) {
+          box.innerHTML = '<div class="card text-center" style="padding:40px;"><h3>Certificate not found</h3><a class="btn btn-primary btn-round" href="profile.html">Go to Profile</a></div>';
+          return;
+        }
+        currentCert = Object.assign({}, doc.data() || {}, { id: doc.id });
+        // fill name if missing
+        if (!currentCert.userName && currentCert.userId) {
+          try {
+            var u = await db.collection('users').doc(currentCert.userId).get();
+            if (u.exists) currentCert.userName = (u.data() || {}).displayName || 'Student';
+          } catch(e) {}
+        }
+        box.innerHTML = CourseCert.buildCardHtml(currentCert, document.body.getAttribute('data-brand'));
+        document.getElementById('cert-actions').style.display = 'flex';
+        document.getElementById('btn-pdf').onclick = function() { CourseCert.download(currentCert, 'pdf'); };
+        document.getElementById('btn-png').onclick = function() { CourseCert.download(currentCert, 'png'); };
+      } catch (e) {
+        box.innerHTML = '<div class="card text-center" style="padding:40px;color:var(--danger);">Error: ' + Utils.escapeHtml(e.message) + '</div>';
+      }
+    });
+  </script>
+  <script src="js/protect.js"></script>
+</body>
+</html>

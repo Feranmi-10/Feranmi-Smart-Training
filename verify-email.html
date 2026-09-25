@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify Email - Feranmi Smart Learning</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="navbar-brand">
+        <span>🎓</span> Feranmi Smart Learning
+      </a>
+      <div class="navbar-links">
+        <button onclick="Utils.toggleDarkMode()" class="theme-toggle" id="theme-toggle">🌙</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="auth-page">
+    <div class="card auth-card fade-in" style="max-width:500px;padding:40px 32px;">
+
+      <!-- Email Icon with Animation -->
+      <div style="text-align:center;margin-bottom:24px;">
+        <div style="width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-light));display:flex;align-items:center;justify-content:center;margin:0 auto;box-shadow:0 8px 30px rgba(108,99,255,0.3);animation:pulse 2s ease-in-out infinite;">
+          <span style="font-size:48px;">📧</span>
+        </div>
+        <style>
+          @keyframes pulse {
+            0%,100% { transform:scale(1); box-shadow:0 8px 30px rgba(108,99,255,0.3); }
+            50% { transform:scale(1.05); box-shadow:0 12px 40px rgba(108,99,255,0.5); }
+          }
+        </style>
+      </div>
+
+      <!-- Title -->
+      <h2 style="font-size:26px;font-weight:800;text-align:center;margin-bottom:8px;">Verify Your Email</h2>
+      <p style="text-align:center;color:var(--text-muted);font-size:14px;margin-bottom:24px;line-height:1.7;">
+        A verification link has been sent to your email.<br>
+        Check your <strong>inbox</strong> and <strong>spam/junk</strong> folder.
+      </p>
+
+      <!-- Email Display -->
+      <div id="email-display" style="background:var(--bg);border:2px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-bottom:24px;text-align:center;font-size:15px;font-weight:700;color:var(--primary);letter-spacing:0.5px;"></div>
+
+      <!-- Steps Card -->
+      <div style="background:linear-gradient(135deg,rgba(108,99,255,0.06),rgba(67,233,123,0.04));border:1px solid rgba(108,99,255,0.15);border-radius:var(--radius-sm);padding:20px;margin-bottom:24px;">
+        <p style="font-size:14px;font-weight:700;color:var(--primary);margin-bottom:12px;">📋 Follow these steps:</p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:28px;height:28px;border-radius:50%;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;">1</div>
+            <span style="font-size:13px;color:var(--text);">Open your email inbox 📬</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:28px;height:28px;border-radius:50%;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;">2</div>
+            <span style="font-size:13px;color:var(--text);">Click the verification link ✅</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:28px;height:28px;border-radius:50%;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;">3</div>
+            <span style="font-size:13px;color:var(--text);">Come back and click "I've Verified" 🔄</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:28px;height:28px;border-radius:50%;background:var(--accent);color:white;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;">4</div>
+            <span style="font-size:13px;color:var(--text);">Start learning! 🚀</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Buttons -->
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button onclick="checkVerification()" class="btn btn-primary btn-block btn-lg" style="border-radius:var(--radius-sm);">
+          ✅ I've Verified My Email
+        </button>
+        <button onclick="resendVerification()" class="btn btn-outline btn-block" style="border-radius:var(--radius-sm);">
+          📧 Resend Verification Email
+        </button>
+      </div>
+
+      <!-- Status Message -->
+      <div id="status-message" style="margin-top:16px;"></div>
+
+      <!-- Logout -->
+      <div style="text-align:center;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+        <button onclick="Auth.logout()" style="background:none;color:var(--text-muted);font-size:13px;padding:8px 16px;border-radius:var(--radius-xs);transition:var(--transition);">
+          🚪 Sign out and use a different account
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>🎓 Feranmi Smart Learning Platform &copy; 2025</p>
+    </div>
+  <div class="container no-print" style="text-align:center;padding-bottom:12px;"><a href="admin-login.html" style="font-size:13px;color:var(--primary);">Admin Login</a></div>
+  </footer>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-storage-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async function() {
+      var user = await Utils.waitForAuth();
+      if (!user) { window.location.href = 'login.html'; return; }
+
+      // Show email
+      document.getElementById('email-display').textContent = '📧 ' + user.email;
+
+      // If already verified, go to categories
+      if (user.emailVerified) {
+        Utils.showToast('✅ Email already verified!', 'success');
+        setTimeout(function() { window.location.href = 'pending.html'; }, 1500);
+      }
+
+      // If admin, skip
+      var maxW = 15;
+      while (!Auth.userProfile && maxW > 0) {
+        await new Promise(function(r) { setTimeout(r, 200); });
+        maxW--;
+      }
+      if (Auth.isAdmin()) { window.location.href = 'admin.html'; }
+    });
+
+    async function checkVerification() {
+      var user = auth.currentUser;
+      if (!user) { window.location.href = 'login.html'; return; }
+
+      Utils.showLoading('Checking verification...');
+      try {
+        await user.reload();
+        user = auth.currentUser;
+      } catch(e) {
+        Utils.hideLoading();
+        Utils.showToast('Error checking. Try again.', 'error');
+        return;
+      }
+      Utils.hideLoading();
+
+      if (user.emailVerified) {
+        Utils.showToast('🎉 Email verified successfully!', 'success');
+        try { await db.collection('users').doc(user.uid).update({ emailVerified: true }); } catch(e) {}
+        setTimeout(function() { window.location.href = 'pending.html'; }, 1500);
+      } else {
+        document.getElementById('status-message').innerHTML =
+          '<div style="background:rgba(220,53,69,0.06);border:1px solid rgba(220,53,69,0.2);border-radius:var(--radius-sm);padding:14px;text-align:center;">' +
+            '<p style="color:var(--danger);font-size:13px;font-weight:600;">❌ Email not yet verified</p>' +
+            '<p style="color:var(--text-muted);font-size:12px;margin-top:4px;">Please check your inbox (and spam folder) and click the verification link.</p>' +
+          '</div>';
+      }
+    }
+
+    async function resendVerification() {
+      var user = auth.currentUser;
+      if (!user) { window.location.href = 'login.html'; return; }
+      try {
+        Utils.showLoading('Sending...');
+        await user.sendEmailVerification();
+        Utils.hideLoading();
+        Utils.showToast('📧 Verification email resent! Check your inbox.', 'success');
+      } catch(e) {
+        Utils.hideLoading();
+        if (e.code === 'auth/too-many-requests') {
+          Utils.showToast('⏳ Too many requests. Wait a few minutes.', 'warning');
+        } else {
+          Utils.showToast('Error: ' + e.message, 'error');
+        }
+      }
+    }
+  </script>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.Utils && Utils.icon) {
+        var nodes = document.querySelectorAll('[data-icon]');
+        for (var i=0;i<nodes.length;i++) {
+          var n = nodes[i].getAttribute('data-icon');
+          if (n) nodes[i].innerHTML = Utils.icon(n, nodes[i].classList.contains('course-icon') || nodes[i].classList.contains('feature-icon') ? 28 : 18);
+        }
+        var brand = document.getElementById('brand-icon');
+        if (brand) brand.innerHTML = Utils.icon('book', 22);
+        var theme = document.getElementById('theme-toggle');
+        if (theme) theme.innerHTML = Utils.icon(document.body.classList.contains('dark-mode') ? 'sun' : 'moon', 18);
+      }
+    });
+  </script>
+  <script src="js/protect.js"></script>
+</body>
+</html>

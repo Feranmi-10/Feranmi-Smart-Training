@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login - Feranmi Smart Learning</title>
+  <link rel="stylesheet" href="css/styles.css?v=20260925b">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔐</text></svg>">
+</head>
+<body>
+
+  <!-- Passkey Gate -->
+  <div id="passkey-gate" style="position:fixed;top:0;left:0;right:0;bottom:0;background:var(--bg);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;">
+    <div class="card" style="max-width:380px;width:100%;text-align:center;padding:40px 28px;">
+      <div style="font-size:56px;margin-bottom:16px;">🔐</div>
+      <h2 style="font-size:22px;font-weight:800;margin-bottom:8px;">Admin Access</h2>
+      <p style="color:var(--text-muted);font-size:14px;margin-bottom:24px;">Enter the passkey to continue</p>
+      <div class="password-field"><input type="password" id="passkey-input" class="form-control" placeholder="Enter passkey..." style="text-align:center;font-size:18px;letter-spacing:4px;margin-bottom:16px;" maxlength="10" onkeypress="if(event.key==='Enter')checkPasskey()"><button type="button" class="password-toggle" aria-label="Show password"></button></div>
+      <button onclick="checkPasskey()" class="btn btn-primary btn-block btn-lg" style="border-radius:8px;">🔑 Enter</button>
+      <div id="passkey-error" style="margin-top:12px;color:var(--danger);font-size:13px;display:none;">❌ Wrong passkey</div>
+      <div style="margin-top:20px;"><a href="index.html" style="color:var(--text-muted);font-size:13px;">← Back to Home</a></div>
+    </div>
+  </div>
+
+  <script>
+    function checkPasskey() {
+      var input = document.getElementById('passkey-input').value;
+      if (input === '2025') {
+        document.getElementById('passkey-gate').style.display = 'none';
+        sessionStorage.setItem('adminPasskey', 'verified');
+      } else {
+        document.getElementById('passkey-error').style.display = 'block';
+        document.getElementById('passkey-input').value = '';
+        document.getElementById('passkey-input').focus();
+      }
+    }
+    // Skip if already verified this session
+    if (sessionStorage.getItem('adminPasskey') === 'verified') {
+      document.getElementById('passkey-gate').style.display = 'none';
+    }
+  </script>
+  <div class="auth-page">
+    <div class="card auth-card fade-in" style="max-width:440px;">
+      <div class="logo-area"><div class="logo-icon" style="font-size:52px;">🔐</div><h2>Admin Login</h2><p class="auth-subtitle">Authorized personnel only</p></div>
+      <div style="background:rgba(108,99,255,0.06);border:1px solid rgba(108,99,255,0.15);border-radius:var(--radius-sm);padding:12px;margin-bottom:20px;text-align:center;">
+        <span style="font-size:12px;color:var(--primary);font-weight:600;">🛡️ This login is for platform administrators only</span>
+      </div>
+      <form onsubmit="handleAdminLogin(event)">
+        <div class="form-group"><label>📧 Admin Email</label><input type="email" class="form-control" id="admin-email" required></div>
+        <div class="form-group"><label>Password</label><div class="password-field"><input type="password" class="form-control" id="admin-password" required minlength="6"><button type="button" class="password-toggle" aria-label="Show password"></button></div></div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg btn-round" id="admin-btn">🔑 Login as Admin</button>
+      </form>
+      <div id="register-toggle" style="text-align:center;margin-top:16px;">
+        <a href="#" onclick="toggleAdminReg()" style="color:var(--primary);font-size:13px;">First time? Create admin account →</a>
+      </div>
+      <div id="admin-reg" style="display:none;margin-top:20px;border-top:1px solid var(--border);padding-top:20px;">
+        <h3 class="text-center" style="font-size:16px;margin-bottom:16px;">📝 Create Admin Account</h3>
+        <form onsubmit="handleAdminReg(event)">
+          <div class="form-group"><label>👤 Name</label><input type="text" class="form-control" id="admin-reg-name" required></div>
+          <div class="form-group"><label>Password</label><div class="password-field"><input type="password" class="form-control" id="admin-reg-pass" required minlength="6"><button type="button" class="password-toggle" aria-label="Show password"></button></div></div>
+          <div class="form-group"><label>Confirm Password</label><div class="password-field"><input type="password" class="form-control" id="admin-reg-conf" required minlength="6"><button type="button" class="password-toggle" aria-label="Show password"></button></div></div>
+          <button type="submit" class="btn btn-success btn-block btn-lg btn-round" id="admin-reg-btn">📝 Create Admin Account</button>
+        </form>
+      </div>
+      <div class="text-center mt-2"><a href="index.html" style="color:var(--text-muted);font-size:13px;">← Home</a> <span style="color:var(--border);margin:0 8px;">|</span> <a href="login.html" style="color:var(--text-muted);font-size:13px;">Student Login</a></div>
+      <div class="text-center mt-2"><button onclick="Utils.toggleDarkMode()" class="theme-toggle" id="theme-toggle" style="margin:0 auto;">🌙</button></div>
+    </div>
+  </div>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-storage-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/utils.js?v=20260925b"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    auth.onAuthStateChanged(async function(user) {
+      if (user) { await new Promise(function(r){setTimeout(r,1000);}); if (Auth.isAdmin()) window.location.href='admin.html'; }
+    });
+
+    // Only show "Create admin account" if no admin exists yet
+    (async function() {
+      try {
+        var snap = await db.collection('users').where('role','==','admin').get();
+        if (snap.size > 0) {
+          // Admin already exists — hide register option completely
+          document.getElementById('register-toggle').style.display = 'none';
+          document.getElementById('admin-reg').style.display = 'none';
+        }
+      } catch(e) {}
+    })();
+
+    function toggleAdminReg() { var el=document.getElementById('admin-reg'); el.style.display=el.style.display==='none'?'block':'none'; }
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      var email=document.getElementById('admin-email').value.trim();
+      var pass=document.getElementById('admin-password').value;
+      var btn=document.getElementById('admin-btn');
+      btn.disabled=true; btn.textContent='⏳ Signing in...';
+      try {
+        await Auth.login(email, pass);
+        await new Promise(function(r){setTimeout(r,1500);});
+
+        // Force-fix: ensure admin role if email matches
+        var user = auth.currentUser;
+        if (user && user.email.toLowerCase().trim() === FIRST_ADMIN_EMAIL.toLowerCase().trim()) {
+          try {
+            await db.collection('users').doc(user.uid).set(
+              { role: 'admin', status: 'approved' },
+              { merge: true }
+            );
+            await Auth.loadUserProfile(user.uid);
+          } catch(e) { console.error('Admin fix error:', e); }
+        }
+
+        if (Auth.isAdmin()) { window.location.href='admin.html'; }
+        else { Utils.showToast('❌ Not an admin account','error'); await auth.signOut(); btn.disabled=false; btn.textContent='🔑 Login as Admin'; }
+      } catch(error) { Utils.showToast(Auth.getErrorMessage(error.code),'error'); btn.disabled=false; btn.textContent='🔑 Login as Admin'; }
+    }
+    async function handleAdminReg(e) {
+      e.preventDefault();
+      var name=document.getElementById('admin-reg-name').value.trim();
+      var pass=document.getElementById('admin-reg-pass').value;
+      var conf=document.getElementById('admin-reg-conf').value;
+      if (pass!==conf) { Utils.showToast('Passwords don\'t match','error'); return; }
+      var btn=document.getElementById('admin-reg-btn');
+      btn.disabled=true; btn.textContent='⏳ Creating...';
+      try {
+        await Auth.register(FIRST_ADMIN_EMAIL, pass, name, null);
+        await new Promise(function(r){setTimeout(r,1500);});
+        window.location.href='admin.html';
+      } catch(error) { Utils.showToast(Auth.getErrorMessage(error.code),'error'); btn.disabled=false; btn.textContent='📝 Create Admin Account'; }
+    }
+  </script>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.Utils && Utils.bindPasswordToggles) Utils.bindPasswordToggles(document);
+    });
+  </script>
+  <script src="js/protect.js"></script>
+
+  <script>
+    (function(){
+      function bootEye(){
+        try {
+          if (window.Utils && Utils.bindPasswordToggles) {
+            Utils.bindPasswordToggles(document);
+            return;
+          }
+        } catch(e) {}
+        // fallback pure DOM
+        var inputs = document.querySelectorAll('input[type="password"]');
+        for (var i=0;i<inputs.length;i++){
+          (function(input){
+            if (input.getAttribute('data-eye-bound')==='1') return;
+            input.setAttribute('data-eye-bound','1');
+            var wrap = input.parentElement;
+            if (!wrap || !wrap.classList.contains('password-field')) {
+              wrap = document.createElement('div');
+              wrap.className = 'password-field';
+              input.parentNode.insertBefore(wrap, input);
+              wrap.appendChild(input);
+            }
+            var btn = wrap.querySelector('.password-toggle');
+            if (!btn) {
+              btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'password-toggle';
+              btn.textContent = 'Show';
+              wrap.appendChild(btn);
+            }
+            btn.type = 'button';
+            btn.textContent = 'Show';
+            btn.onclick = function(e){
+              e.preventDefault(); e.stopPropagation();
+              var show = input.type === 'password';
+              input.type = show ? 'text' : 'password';
+              btn.textContent = show ? 'Hide' : 'Show';
+              return false;
+            };
+          })(inputs[i]);
+        }
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootEye);
+      else bootEye();
+      setTimeout(bootEye, 300);
+      setTimeout(bootEye, 1000);
+    })();
+  </script>
+
+</body>
+</html>

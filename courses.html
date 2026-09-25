@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Courses - Feranmi Smart Learning</title>
+  <link rel="stylesheet" href="css/styles.css?v=20260925b">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>F</text></svg>">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="navbar-brand"><span id="brand-icon"></span> Feranmi Smart Learning</a>
+      <button class="mobile-toggle" onclick="document.getElementById('nav-links').classList.toggle('show')" aria-label="Menu"><span data-icon="menu"></span></button>
+      <div class="navbar-links" id="nav-links">
+        <a href="index.html"><span data-icon="home"></span> Home</a>
+        <a href="courses.html" class="active"><span data-icon="book"></span> Courses</a>
+<a href="certification.html"><span data-icon="award"></span> Certification</a>
+        <a href="assignments.html"><span data-icon="assignment"></span> Assignments</a>
+        <a href="discussion.html"><span data-icon="message"></span> Discussion</a>
+        <a href="leaderboard.html"><span data-icon="trophy"></span> Leaderboard</a>
+        <div class="nav-divider"></div>
+        <button onclick="Utils.toggleDarkMode(); if(window.hydrateIcons)hydrateIcons(document);" class="theme-toggle" id="theme-toggle" aria-label="Theme"><span data-icon="moon"></span></button>
+        <a href="login.html" class="btn btn-outline btn-sm btn-round"><span data-icon="login"></span> Login</a>
+        <a href="register.html" class="btn btn-primary btn-sm btn-round"><span data-icon="user"></span> Sign Up</a>
+        <a href="admin-login.html" class="btn btn-ghost btn-sm btn-round"><span data-icon="admin"></span> Admin</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="section" style="padding-top:40px;">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-badge"><span data-icon="layers"></span> Choose Your Path</div>
+        <h2>Select a <span class="gradient-text">Course</span></h2>
+        <p>Track completion per course. Finish all days + quizzes to earn a <strong>course certificate</strong> (certified badge + download on profile).</p>
+      </div>
+      <div id="notifications-banner" class="hidden" style="margin-bottom:24px;"></div>
+      <div class="courses-grid stagger-children" id="courses-grid">
+        <div class="card text-center" style="grid-column:1/-1;padding:60px;">
+          <div class="spinner" style="margin:0 auto 16px;"></div>
+          <p class="text-muted">Loading courses...</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer"><div class="container"><p>Feranmi Smart Learning Platform &copy; 2025</p></div></footer>
+
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-storage-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/utils.js?v=20260925b"></script>
+  <script src="js/auth.js?v=20260925b"></script>
+  <script src="js/lessons-data.js?v=20260925b"></script>
+  <script>
+    function hydrateIcons(root) {
+      root = root || document;
+      var nodes = root.querySelectorAll('[data-icon]');
+      for (var i=0;i<nodes.length;i++) {
+        var el = nodes[i];
+        var name = el.getAttribute('data-icon');
+        if (!name || !Utils.icon) continue;
+        var big = el.classList.contains('course-icon') || el.classList.contains('feature-icon');
+        el.innerHTML = Utils.icon(name, big ? 28 : 18);
+      }
+      var brand = document.getElementById('brand-icon');
+      if (brand) brand.innerHTML = Utils.icon('book', 22);
+      var theme = document.getElementById('theme-toggle');
+      if (theme) theme.innerHTML = Utils.icon(document.body.classList.contains('dark-mode') ? 'sun' : 'moon', 18);
+    }
+
+    document.addEventListener('DOMContentLoaded', async function() {
+      hydrateIcons(document);
+      var user = await Utils.waitForAuth();
+      if (!user) { window.location.href = 'login.html'; return; }
+      var maxW = 20;
+      while (!Auth.userProfile && maxW > 0) { await new Promise(function(r){setTimeout(r,200);}); maxW--; }
+      if (Auth.isPending && Auth.isPending()) { window.location.href = 'pending.html'; return; }
+      loadCourses();
+      loadNotifications();
+    });
+
+    async function loadCourses() {
+      var grid = document.getElementById('courses-grid');
+      var unlockedCourses = {};
+      try {
+        var snap = await db.collection('course_settings').get();
+        snap.forEach(function(doc) { unlockedCourses[doc.id] = doc.data(); });
+      } catch(e) {}
+
+      var progressMap = {};
+      try {
+        if (auth.currentUser) progressMap = await Utils.loadAllProgress(auth.currentUser.uid);
+      } catch(e) {}
+
+      var categories = ['HTML','CSS','JavaScript','React','Backend','Python','WordPress & Free Hosting','Git & GitHub'];
+      var colors = {HTML:'orange',CSS:'blue',JavaScript:'yellow',React:'cyan',Backend:'purple',Python:'green','WordPress & Free Hosting':'blue','Git & GitHub':'green'};
+      var html = '';
+
+      for (var i = 0; i < categories.length; i++) {
+        var cat = categories[i];
+        var course = COURSES_DATA[cat];
+        if (!course) continue;
+        var settings = unlockedCourses[cat] || {};
+        var isLocked = settings.locked === true;
+        var prog = progressMap[cat] || {};
+        var pct = Utils.progressPercent(prog);
+        var completed = !!prog.completed || pct >= 100;
+        var iconName = Utils.courseIconName(cat);
+        var onclick = isLocked ? '' : 'onclick="openCourse(\'' + cat.replace(/'/g, "\\'") + '\')"';
+
+        html +=
+          '<div class="card card-hover course-card ' + (isLocked?'locked':'') + (completed?' completed':'') + '" data-color="' + (colors[cat]||'blue') + '" ' + onclick + ' style="cursor:' + (isLocked?'not-allowed':'pointer') + ';">' +
+            '<div class="flex-between" style="align-items:flex-start;gap:8px;flex-wrap:wrap;">' +
+              '<div class="course-icon" data-icon="' + iconName + '"></div>' +
+              (completed ? '<span class="course-completed-badge"><span data-icon="certificate"></span> Course Completed</span>' : '') +
+            '</div>' +
+            '<h3>' + Utils.escapeHtml(course.name) + '</h3>' +
+            '<p class="course-desc">' + Utils.escapeHtml(course.description || '') + '</p>' +
+            '<div class="course-meta">' +
+              '<span><span data-icon="book"></span> ' + course.days.length + ' Lessons</span>' +
+              '<span>' + (isLocked ? '<span data-icon="lock"></span> Locked' : '<span data-icon="unlock"></span> Available') + '</span>' +
+            '</div>' +
+            '<div class="progress-track"><span style="width:' + pct + '%;"></span></div>' +
+            '<div class="progress-meta"><span>' + pct + '% complete</span><span>' + (prog.completedCount||0) + '/' + (prog.totalDays || course.days.length) + ' days</span></div>' +
+          '</div>';
+      }
+      grid.innerHTML = html;
+      hydrateIcons(grid);
+    }
+
+    function openCourse(cat) {
+      sessionStorage.setItem('currentCourse', cat);
+      window.location.href = 'lesson.html';
+    }
+
+    async function loadNotifications() {
+      if (!auth.currentUser) return;
+      try {
+        var snap = await db.collection('notifications').where('userId', '==', auth.currentUser.uid).get();
+        var unread = [];
+        snap.forEach(function(doc) { var d = doc.data(); if (d.status === 'unread') unread.push(d); });
+        if (unread.length > 0) {
+          var banner = document.getElementById('notifications-banner');
+          banner.classList.remove('hidden');
+          banner.innerHTML =
+            '<div class="card" style="background:rgba(108,99,255,0.06);border-color:rgba(108,99,255,0.2);">' +
+              '<div class="flex-between" style="flex-wrap:wrap;gap:8px;">' +
+                '<div><span data-icon="bell"></span> <strong>You have ' + unread.length + ' new notification' + (unread.length>1?'s':'') + '</strong></div>' +
+                '<a href="profile.html" class="btn btn-primary btn-sm btn-round">Open Profile</a>' +
+              '</div></div>';
+          hydrateIcons(banner);
+        }
+      } catch(e) {}
+    }
+  </script>
+  <script src="js/protect.js?v=20260925b"></script>
+</body>
+</html>

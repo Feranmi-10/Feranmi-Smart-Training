@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up - Feranmi Smart Learning</title>
+  <link rel="stylesheet" href="css/styles.css?v=20260925b">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+</head>
+<body>
+  <div class="auth-page">
+    <div class="card auth-card fade-in">
+      <div class="logo-area">
+        <div class="logo-icon">🎓</div>
+        <h2>Create Account</h2>
+        <p class="auth-subtitle">Join the learning platform</p>
+      </div>
+      <div style="background:rgba(108,99,255,0.06);border:1px solid rgba(108,99,255,0.15);border-radius:var(--radius-sm);padding:12px 16px;margin-bottom:20px;text-align:center;">
+        <span style="font-size:12px;color:var(--primary);font-weight:600;">🛡️ Your account will be verified by an admin before access is granted</span>
+      </div>
+      <form id="register-form" onsubmit="handleRegister(event)">
+        <div class="avatar-upload">
+          <div class="avatar-preview" onclick="document.getElementById('avatar-input').click()" id="avatar-preview">
+            <span style="font-size:28px;color:var(--text-muted);">📷</span>
+          </div>
+          <p>Click to upload profile picture</p>
+          <input type="file" id="avatar-input" accept="image/*" hidden onchange="previewAvatar(event)">
+        </div>
+        <div class="form-group">
+          <label>👤 Full Name</label>
+          <input type="text" class="form-control" id="reg-name" placeholder="Enter your full name" required minlength="2">
+        </div>
+        <div class="form-group">
+          <label>📧 Email Address</label>
+          <input type="email" class="form-control" id="reg-email" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="password-field"><input type="password" class="form-control" id="reg-password" placeholder="Min 6 characters" required minlength="6"><button type="button" class="password-toggle" aria-label="Show password"></button></div>
+        </div>
+        <div class="form-group">
+          <label>Confirm Password</label>
+          <div class="password-field"><input type="password" class="form-control" id="reg-confirm" placeholder="Re-enter password" required minlength="6"><button type="button" class="password-toggle" aria-label="Show password"></button></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg btn-round" id="register-btn">📝 Create Account</button>
+      </form>
+      <div style="text-align:center;margin:20px 0 8px;">
+        <div style="display:flex;align-items:center;margin-bottom:16px;color:var(--text-muted);font-size:13px;">
+          <div style="flex:1;height:1px;background:var(--border);"></div>
+          <span style="padding:0 12px;">or</span>
+          <div style="flex:1;height:1px;background:var(--border);"></div>
+        </div>
+        <button onclick="googleSignUp()" class="btn btn-block btn-round" style="background:white;color:#333;border:2px solid var(--border);font-size:14px;padding:12px;">
+          <svg width="18" height="18" viewBox="0 0 48 48" style="vertical-align:middle;margin-right:8px;"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          Sign up with Google
+        </button>
+      </div>
+      <div class="auth-footer">Already have an account? <a href="login.html">Login here</a></div>
+      <div class="text-center mt-2"><a href="index.html" style="color:var(--text-muted);font-size:13px;">← Back to Home</a></div>
+      <div class="text-center mt-2"><button onclick="Utils.toggleDarkMode()" class="theme-toggle" id="theme-toggle" style="margin:0 auto;">🌙</button></div>
+    </div>
+  </div>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-storage-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/utils.js?v=20260925b"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    // Only redirect if user is already logged in AND verified AND approved
+    auth.onAuthStateChanged(async function(user) {
+      if (user) {
+        // Wait for profile to load
+        var maxW = 15;
+        while (!Auth.userProfile && maxW > 0) { await new Promise(function(r){setTimeout(r,200);}); maxW--; }
+        if (Auth.isAdmin()) { window.location.href = 'admin.html'; return; }
+        if (!user.emailVerified) { window.location.href = 'verify-email.html'; return; }
+        if (Auth.isPending()) { window.location.href = 'pending.html'; return; }
+        if (Auth.isApproved()) { window.location.href = 'courses.html'; return; }
+      }
+    });
+    var selectedAvatar = null;
+    function previewAvatar(e) {
+      var file = e.target.files[0]; if (!file) return;
+      if (file.size > 5*1024*1024) { Utils.showToast('Image must be under 5MB','error'); return; }
+      selectedAvatar = file;
+      var reader = new FileReader();
+      reader.onload = function(ev) { document.getElementById('avatar-preview').innerHTML = '<img src="'+ev.target.result+'" alt="avatar">'; };
+      reader.readAsDataURL(file);
+    }
+    async function googleSignUp() {
+      try {
+        await Auth.loginWithGoogle();
+        await new Promise(function(r){setTimeout(r,1000);});
+        if (Auth.isAdmin()) { window.location.href = 'admin.html'; }
+        else if (Auth.isPending()) { window.location.href = 'pending.html'; }
+        else { window.location.href = 'courses.html'; }
+      } catch(e) {}
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      var name = document.getElementById('reg-name').value.trim();
+      var email = document.getElementById('reg-email').value.trim();
+      var password = document.getElementById('reg-password').value;
+      var confirm = document.getElementById('reg-confirm').value;
+      var btn = document.getElementById('register-btn');
+      if (password !== confirm) { Utils.showToast('Passwords do not match!','error'); return; }
+      btn.disabled = true; btn.textContent = '⏳ Creating...';
+      try {
+        await Auth.register(email, password, name, selectedAvatar);
+        await new Promise(function(r){setTimeout(r,1000);});
+        if (Auth.isAdmin()) { window.location.href = 'admin.html'; }
+        else { window.location.href = 'verify-email.html'; }
+      } catch(error) {
+        Utils.showToast(Auth.getErrorMessage(error.code), 'error');
+        btn.disabled = false; btn.textContent = '📝 Create Account';
+      }
+    }
+  </script>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.Utils && Utils.icon) {
+        var nodes = document.querySelectorAll('[data-icon]');
+        for (var i=0;i<nodes.length;i++) {
+          var n = nodes[i].getAttribute('data-icon');
+          if (n) nodes[i].innerHTML = Utils.icon(n, nodes[i].classList.contains('course-icon') || nodes[i].classList.contains('feature-icon') ? 28 : 18);
+        }
+        var brand = document.getElementById('brand-icon');
+        if (brand) brand.innerHTML = Utils.icon('book', 22);
+        var theme = document.getElementById('theme-toggle');
+        if (theme) theme.innerHTML = Utils.icon(document.body.classList.contains('dark-mode') ? 'sun' : 'moon', 18);
+      }
+    });
+  </script>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.Utils && Utils.bindPasswordToggles) Utils.bindPasswordToggles(document);
+    });
+  </script>
+  <script src="js/protect.js"></script>
+
+  <script>
+    (function(){
+      function bootEye(){
+        try {
+          if (window.Utils && Utils.bindPasswordToggles) {
+            Utils.bindPasswordToggles(document);
+            return;
+          }
+        } catch(e) {}
+        // fallback pure DOM
+        var inputs = document.querySelectorAll('input[type="password"]');
+        for (var i=0;i<inputs.length;i++){
+          (function(input){
+            if (input.getAttribute('data-eye-bound')==='1') return;
+            input.setAttribute('data-eye-bound','1');
+            var wrap = input.parentElement;
+            if (!wrap || !wrap.classList.contains('password-field')) {
+              wrap = document.createElement('div');
+              wrap.className = 'password-field';
+              input.parentNode.insertBefore(wrap, input);
+              wrap.appendChild(input);
+            }
+            var btn = wrap.querySelector('.password-toggle');
+            if (!btn) {
+              btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'password-toggle';
+              btn.textContent = 'Show';
+              wrap.appendChild(btn);
+            }
+            btn.type = 'button';
+            btn.textContent = 'Show';
+            btn.onclick = function(e){
+              e.preventDefault(); e.stopPropagation();
+              var show = input.type === 'password';
+              input.type = show ? 'text' : 'password';
+              btn.textContent = show ? 'Hide' : 'Show';
+              return false;
+            };
+          })(inputs[i]);
+        }
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootEye);
+      else bootEye();
+      setTimeout(bootEye, 300);
+      setTimeout(bootEye, 1000);
+    })();
+  </script>
+
+</body>
+</html>

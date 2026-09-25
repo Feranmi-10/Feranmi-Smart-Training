@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Certification Skills Check - Feranmi Smart Learning</title>
+  <link rel="stylesheet" href="css/styles.css?v=20260925b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%236C63FF'/%3E%3Ctext x='50' y='68' text-anchor='middle' font-size='56' font-family='Arial' font-weight='700' fill='white'%3EF%3C/text%3E%3C/svg%3E">
+</head>
+<body data-brand="Feranmi Smart Learning">
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="navbar-brand"><span id="brand-icon"></span> Feranmi Smart Learning</a>
+      <button class="mobile-toggle" onclick="document.getElementById('nav-links').classList.toggle('show')" aria-label="Menu"><span data-icon="menu"></span></button>
+      <div class="navbar-links" id="nav-links">
+        <a href="index.html"><span data-icon="home"></span> Home</a>
+        <a href="courses.html"><span data-icon="book"></span> Courses</a>
+        <a href="certification.html" class="active"><span data-icon="award"></span> Certification</a>
+        <a href="assignments.html"><span data-icon="assignment"></span> Assignments</a>
+        <a href="discussion.html"><span data-icon="message"></span> Discussion</a>
+        <a href="leaderboard.html"><span data-icon="trophy"></span> Leaderboard</a>
+        <div class="nav-divider"></div>
+        <button onclick="Utils.toggleDarkMode(); if(window.hydrateIcons)hydrateIcons(document);" class="theme-toggle" id="theme-toggle" aria-label="Theme"><span data-icon="moon"></span></button>
+        <a href="login.html" class="btn btn-outline btn-sm btn-round"><span data-icon="login"></span> Login</a>
+        <a href="register.html" class="btn btn-primary btn-sm btn-round"><span data-icon="user"></span> Sign Up</a>
+        <a href="admin-login.html" class="btn btn-ghost btn-sm btn-round"><span data-icon="admin"></span> Admin</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="section" style="padding-top:26px;">
+    <div class="container">
+      <div class="flex-between" style="flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div>
+          <div class="cert-eyebrow">Certification · optional skills check</div>
+          <h1 style="margin:6px 0 0;">Skills check</h1>
+        </div>
+        <a class="btn btn-ghost btn-round" href="certification.html"><span data-icon="arrowLeft"></span> Back to certification</a>
+      </div>
+      <div id="exam-root">
+        <div class="card text-center" style="padding:44px;"><div class="spinner" style="margin:0 auto 12px;"></div><p class="text-muted">Loading...</p></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Feranmi Smart Learning Platform &copy; 2025</p>
+      <p style="margin-top:8px;"><a href="admin-login.html" style="color:var(--primary);font-size:13px;">Admin Login</a></p>
+    </div>
+  </footer>
+
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/utils.js?v=20260925b"></script>
+  <script src="js/auth.js?v=20260925b"></script>
+  <script src="js/lessons-data.js"></script>
+  <script src="js/certification-config.js?v=20260925b"></script>
+  <script src="js/certification.js?v=20260925b"></script>
+  <script>
+    function hydrateIcons(root) {
+      root = root || document;
+      if (!window.Utils || !Utils.icon) return;
+      var nodes = root.querySelectorAll('[data-icon]');
+      for (var i = 0; i < nodes.length; i++) {
+        var el = nodes[i], n = el.getAttribute('data-icon');
+        if (!n) continue;
+        if (el.innerHTML && el.innerHTML.indexOf('<svg') !== -1) continue;
+        el.innerHTML = Utils.icon(n, 18);
+      }
+      var b = document.getElementById('brand-icon');
+      if (b && !b.innerHTML) b.innerHTML = Utils.icon('brain', 22);
+      var t = document.getElementById('theme-toggle');
+      if (t) t.innerHTML = Utils.icon(document.body.classList.contains('dark-mode') ? 'sun' : 'moon', 18);
+    }
+    window.hydrateIcons = hydrateIcons;
+
+    document.addEventListener('DOMContentLoaded', async function () {
+      hydrateIcons(document);
+      var user = null;
+      try { user = await Utils.waitForAuth(); } catch (e) {}
+      if (!user) { window.location.href = 'login.html'; return; }
+      var tries = 20;
+      while (!Auth.userProfile && tries > 0) { await new Promise(function (r) { setTimeout(r, 200); }); tries--; }
+      try { if (Auth.updateNavbar) Auth.updateNavbar(); } catch (e) {}
+      try { await CertProgram.mountExam(); } catch (e) {
+        console.error(e);
+        document.getElementById('exam-root').innerHTML = '<div class="card text-center" style="padding:34px;"><h3>Could not load the skills check</h3><p class="text-muted">' + Utils.escapeHtml(e.message || String(e)) + '</p></div>';
+      }
+      hydrateIcons(document);
+    });
+  </script>
+  <script src="js/protect.js?v=20260925b"></script>
+</body>
+</html>
